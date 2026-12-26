@@ -58,16 +58,16 @@ window.WEDDING_CONFIG = {
   },
 
   // 4. Party Venue & Map Coordinates
-  //    Coordinates are the Ekantakuna area (approximate) — replace with the exact
-  //    pin from Google Maps (right-click the venue → copy the lat, lng).
+  //    Coordinates come from the venue's Spodia listing (spodia.com/events/majestic-grand).
+  //    To adjust: right-click the venue in Google Maps → copy the lat, lng.
   feastVenue: {
     name: "म्याजेस्टिक ग्र्याण्ड",
     nameEn: "Majestic Grand",
     subVenue: "विवाह भोज तथा प्रीति भोज स्थल",
     address: "एकान्तकुना, ललितपुर",
     coordinates: {
-      lat: 27.6668,
-      lng: 85.3058,
+      lat: 27.66566,
+      lng: 85.31165,
     },
     googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Majestic+Grand+Ekantakuna+Lalitpur",
     landmarks: "",

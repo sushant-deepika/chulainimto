@@ -5,7 +5,7 @@
  * Setup Instructions (2 Minutes, 100% Free):
  * 1. Create a new Google Sheet (https://sheets.new) and rename the tab to "Memories".
  * 2. In Row 1, add these headers:
- *    Timestamp | ID | Author | MemoryWith | Caption | FileId | ImageUrl
+ *    Timestamp | ID | Author | MemoryWith | Caption | FileId | ImageUrl | Approved
  * 3. Go to Extensions -> Apps Script, delete any starter code, and paste this
  *    entire file. Save the project.
  * 4. Click Deploy -> New deployment -> Select type: "Web app".
@@ -16,12 +16,21 @@
  * 5. Copy the generated Web App URL (https://script.google.com/macros/s/.../exec)
  *    and paste it into config.js -> memoryWall.uploadWebhookUrl
  *
+ * MODERATION: each new entry gets an unticked checkbox in column H ("Approved").
+ * It appears on the public wall only after you tick that box. Rows that existed
+ * before this feature have an empty cell there and stay visible; type FALSE to hide one.
+ *
+ * UPDATING AN EXISTING DEPLOYMENT (keeps the same URL): paste this file over the old
+ * code, save, then Deploy -> Manage deployments -> pencil icon -> Version: "New version"
+ * -> Deploy.
+ *
  * Uploaded photos are saved automatically inside a Google Drive folder named
  * "Sushant-Deepika-Wedding-Memories" (or set DRIVE_FOLDER_ID below).
  */
 
 var DRIVE_FOLDER_NAME = "Sushant-Deepika-Wedding-Memories";
 var DRIVE_FOLDER_ID = "1ulO5U_CmOK-8lRzmvNGFuKWso-n2UxVJ";
+var APPROVED_COL = 8; // Column H
 
 function getOrCreateFolder_() {
   if (DRIVE_FOLDER_ID) {
@@ -39,9 +48,17 @@ function getMemoriesSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName("Memories") || ss.getSheets()[0];
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["Timestamp", "ID", "Author", "MemoryWith", "Caption", "FileId", "ImageUrl"]);
+    sheet.appendRow(["Timestamp", "ID", "Author", "MemoryWith", "Caption", "FileId", "ImageUrl", "Approved"]);
+  } else if (!sheet.getRange(1, APPROVED_COL).getValue()) {
+    sheet.getRange(1, APPROVED_COL).setValue("Approved");
   }
   return sheet;
+}
+
+// Trims guest text and stops Sheets from running it as a formula.
+function cleanText_(value, maxLength) {
+  var text = String(value || "").trim().slice(0, maxLength);
+  return /^[=+\-@]/.test(text) ? "'" + text : text;
 }
 
 function doPost(e) {
@@ -74,20 +91,31 @@ function doPost(e) {
       imageUrl = "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w1000";
     }
 
-    var sheet = getMemoriesSheet_();
-    sheet.appendRow([
-      new Date(),
-      String(payload.id || Date.now()),
-      payload.author || "शुभचिन्तक",
-      payload.memoryWith || "दुवैजनासँग",
-      payload.caption || "",
-      fileId,
-      imageUrl
-    ]);
+    // Lock so two guests posting together cannot mix up each other's rows.
+    var lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      var sheet = getMemoriesSheet_();
+      sheet.appendRow([
+        new Date(),
+        cleanText_(payload.id || Date.now(), 40),
+        cleanText_(payload.author, 80) || "शुभचिन्तक",
+        cleanText_(payload.memoryWith, 40) || "दुवैजनासँग",
+        cleanText_(payload.caption, 1000),
+        fileId,
+        imageUrl,
+        false
+      ]);
+      sheet.getRange(sheet.getLastRow(), APPROVED_COL).insertCheckboxes();
+      SpreadsheetApp.flush();
+    } finally {
+      lock.releaseLock();
+    }
 
     return ContentService
       .createTextOutput(JSON.stringify({
         ok: true,
+        pending: true,
         id: payload.id,
         fileId: fileId,
         imageUrl: imageUrl
@@ -110,6 +138,9 @@ function doGet() {
     for (var i = rows.length - 1; i >= 1 && memories.length < 30; i--) {
       var r = rows[i];
       if (!r[4] && !r[6]) continue;
+      var approved = r[APPROVED_COL - 1];
+      var isOldRow = approved === "" || approved === undefined;
+      if (approved !== true && !isOldRow) continue;
       memories.push({
         createdAt: r[0],
         id: r[1],

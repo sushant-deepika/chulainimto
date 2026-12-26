@@ -588,7 +588,8 @@
   // --------------------------------------------------------------------------
   const MEMORY_STORAGE_KEY = "newari_wedding_memories_v1";
 
-  function compressImageFile(file, maxWidth = 640, quality = 0.78) {
+  // 2048px on the longest side keeps uploads near 1 MB while still printing well.
+  function compressImageFile(file, maxSide = 2048, quality = 0.85) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = reject;
@@ -596,7 +597,7 @@
         const img = new Image();
         img.onerror = reject;
         img.onload = () => {
-          const scale = Math.min(1, maxWidth / img.width);
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
           const w = Math.round(img.width * scale);
           const h = Math.round(img.height * scale);
           const c = document.createElement("canvas");
@@ -868,6 +869,7 @@
       submitBtn.textContent = "पठाउँदैछ...";
 
       let uploadedToDrive = false;
+      let awaitingApproval = false;
       if (hasCloudSync) {
         try {
           const res = await fetch(cfg.memoryWall.uploadWebhookUrl, {
@@ -880,6 +882,8 @@
             if (result && result.ok) {
               if (result.imageUrl) entry.image = result.imageUrl;
               entry.isCloud = true;
+              awaitingApproval = result.pending === true;
+              // The sender sees their own entry now; others see it once approved.
               cloudMemories.unshift(entry);
               uploadedToDrive = true;
             }
@@ -912,9 +916,13 @@
       renderGallery();
       setActiveTab("gallery");
       if (toastEl) {
-        toastEl.textContent = uploadedToDrive
-          ? "✓ धन्यवाद! तपाईंको सम्झना सुरक्षित रूपमा पठाइयो।"
-          : "✓ धन्यवाद! तपाईंको सम्झना यहाँ सजाइयो।";
+        if (awaitingApproval) {
+          toastEl.textContent = "✓ धन्यवाद! परिवारले स्वीकृत गरेपछि तपाईंको सम्झना सबैले देख्नेछन्।";
+        } else if (uploadedToDrive) {
+          toastEl.textContent = "✓ धन्यवाद! तपाईंको सम्झना सुरक्षित रूपमा पठाइयो।";
+        } else {
+          toastEl.textContent = "✓ धन्यवाद! तपाईंको सम्झना यहाँ सजाइयो।";
+        }
         toastEl.classList.remove("hidden");
         setTimeout(() => toastEl.classList.add("hidden"), 4500);
       }
