@@ -5,7 +5,7 @@ Majestic Grand, Ekantakuna) for households invited as **चुलैनिम्
 Sister site of the party-only invitation (`sushant-deepika-wedding`) and the Janti
 invitation (`sushant-deepika-janti`).
 
-Static site: HTML + Tailwind CDN + vanilla JS. Hosted on GitHub Pages.
+Static site: HTML + compiled Tailwind CSS + vanilla JS. Hosted on GitHub Pages.
 
 ## What is different from the party site
 
@@ -26,6 +26,15 @@ Everything guests read lives in `config.js`:
 - `families` — family lines on the first page.
 - `memoryWall.uploadWebhookUrl` — the same Google Apps Script as the other two sites, so
   all three share one memory wall (see `google-apps-script.gs`).
+
+## Changing the styling
+
+Tailwind classes are compiled into `tailwind.css`. After adding or changing classes in
+`index.html` or `app.js`, rebuild it from this folder (needs Node.js):
+
+```
+echo "@tailwind base;@tailwind components;@tailwind utilities;" | npx tailwindcss@3.4.17 -i - -o tailwind.css --minify
+```
 
 ## Preview locally
 

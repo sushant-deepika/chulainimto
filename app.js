@@ -54,7 +54,7 @@
     $("bride-grandparents").classList.toggle("hidden", !cfg.families.bride.grandparents);
     $("bride-parents").textContent = familyLine(cfg.families.bride);
 
-    // Page 2: Party Date (3 Magh) & Party Palace Location
+    // Page 5: Party Date & Venue Location
     const f = cfg.feastDay;
     $("fday-badge").textContent = f.badge;
     $("fday-bs-np").textContent = f.bikramSambat;
@@ -69,7 +69,7 @@
     $("feast-venue-landmarks").classList.toggle("hidden", !cfg.feastVenue.landmarks);
     $("feast-venue-maps-link").href = cfg.feastVenue.googleMapsUrl;
 
-    // Page 3: Countdown Quote
+    // Page 2: Countdown Quote
     $("quote-sanskrit").textContent = cfg.countdown.sanskritQuote;
     $("quote-translation").textContent = `"${cfg.countdown.translation}"`;
 
@@ -104,9 +104,10 @@
         this.mode = "mp3";
         this.isPlaying = true;
       } else {
-        this.startSynth();
+        // Set state first: the melody loop in startSynth() stops itself unless it is playing.
         this.mode = "synth";
         this.isPlaying = true;
+        this.startSynth();
       }
       this.updateUI();
     },
@@ -378,7 +379,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 5. PARTY PALACE LOCATION MAP (PAGE 2)
+  // 5. PARTY PALACE LOCATION MAP (PAGE 5)
   // --------------------------------------------------------------------------
   function initFeastVenueMap() {
     const mapEl = $("feast-venue-map");
@@ -397,12 +398,16 @@
         center: [lat, lng],
         zoom: 15,
         zoomControl: false,
-        attributionControl: false,
       });
+      map.attributionControl.setPrefix(false);
 
       const tiles = window.L.tileLayer(
         "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        { maxZoom: 18 }
+        {
+          maxZoom: 18,
+          attribution:
+            '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
+        }
       );
 
       let tileErrorCount = 0;
@@ -460,7 +465,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 6. ADD TO CALENDAR (.ICS DOWNLOAD ON PAGE 5)
+  // 6. ADD TO CALENDAR (.ICS DOWNLOAD ON PAGE 3)
   // --------------------------------------------------------------------------
   function initCalendarDownload() {
     const btn = $("add-calendar-btn");
@@ -500,7 +505,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 7. LIVE COUNTDOWN (PAGE 3 — COUNTING DOWN TO 3 MAGH PARTY)
+  // 7. LIVE COUNTDOWN (PAGE 2 — COUNTING DOWN TO cfg.feastDay.isoStart)
   // --------------------------------------------------------------------------
   function updateTimers() {
     const now = Date.now();
@@ -934,7 +939,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 10. PERSONALIZED JPEG INVITATION GENERATOR & MOBILE SAVE MODAL (PAGE 5)
+  // 10. PERSONALIZED JPEG INVITATION GENERATOR & MOBILE SAVE MODAL (PAGE 3)
   // --------------------------------------------------------------------------
   function initPersonalizedDownload() {
     const canvas = $("invite-card-canvas");
@@ -1210,8 +1215,8 @@
       ctx.font = `700 ${recFontSize}px 'Noto Serif Devanagari', 'Cormorant Garamond', serif`;
       ctx.fillText(recipient, W / 2, boxY + 108, boxW - 48);
 
-      // Centered Single Party Date & Party Palace Plaque (3 Magh)
-      const f = cfg.dates ? cfg.dates.feastDay : cfg.feastDay;
+      // Centered Single Party Date & Party Palace Plaque
+      const f = cfg.feastDay;
       const v = cfg.feastVenue;
       const pX = 148;
       const pY = 964;

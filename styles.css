@@ -542,6 +542,24 @@ body {
   mix-blend-mode: multiply;
 }
 
+/* 16px inputs stop iPhones from zooming the page when a field is tapped */
+#recipient-name-input,
+#memory-author,
+#memory-caption {
+  font-size: 16px;
+}
+
+#recipient-name-input::placeholder,
+#memory-author::placeholder,
+#memory-caption::placeholder {
+  font-size: 12px;
+}
+
+/* Small, readable map credit (required by OpenStreetMap) */
+.leaflet-container .leaflet-control-attribution {
+  font-size: 9px;
+}
+
 /* Octagonal Temple Frame for Venue Map */
 .octagonal-frame {
   clip-path: polygon(
