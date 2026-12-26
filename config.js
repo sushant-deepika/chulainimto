@@ -1,0 +1,108 @@
+/**
+ * ============================================================================
+ * HINDU & NEWARI DIGITAL WEDDING INVITATION — CONFIGURATION FILE
+ * ============================================================================
+ */
+
+window.WEDDING_CONFIG = {
+  // 1. Couple & Monogram
+  couple: {
+    groomFirstName: "सुशान्त",
+    groomFirstNameEn: "Sushant",
+    groomFullName: "सुशान्त श्रेष्ठ",
+    brideFirstName: "दीपिका",
+    brideFirstNameEn: "Deepika",
+    brideFullName: "दीपिका शिख्रकार",
+    monogram: "सु र दी",
+    monogramEn: "S & D",
+    auspiciousHeader: "|| श्री गणेशाय नमः ||",
+    ceremonyTitleDevanagari: "शुभ विवाह प्रीति भोज • चुलै निम्तो",
+    invitationVerse:
+      "आदरणीय बुवाआमा, मान्यजन तथा पितृहरूको आशीर्वादले सुशान्त र दीपिकाको पावन विवाह उपलक्ष्यमा आयोजित प्रीति भोज समारोहमा यहाँको परिवारका सम्पूर्ण सदस्यसहित (चुलै निम्तो) गरिमामय उपस्थितिको हार्दिक निमन्त्रणा गर्दछौं।",
+    portraitImage: "assets/couple-portrait.jpg",
+    blessingImage: "assets/couple-blessing.jpg",
+  },
+
+  // 2. Family Blessings (Two-Column Layout in Hero)
+  families: {
+    groom: {
+      heading: "वर पक्ष",
+      familyName: "श्रेष्ठ परिवार",
+      grandparents: "",
+      parents: "श्री पुष्पराज श्रेष्ठका सुपुत्र",
+      residence: "बलम्बु, चन्द्रागिरि",
+    },
+    bride: {
+      heading: "वधू पक्ष",
+      familyName: "शिख्रकार परिवार",
+      grandparents: "",
+      parents: "श्री द्रव्यरत्न र श्रीमती लक्ष्मीकमल शिख्रकारकी सुपुत्री",
+      residence: "बसन्तपुर, काठमाडौँ",
+    },
+  },
+
+  // 3. Party / Wedding Feast Date (6 Magh 2083)
+  //    (Janti is 4 Magh 2083 / Jan 18, 2027 — not shown on this party invitation.)
+  feastDay: {
+    badge: "शुभ विवाह प्रीति भोज",
+    title: "भव्य नेवारी तथा प्रीति भोज",
+    bikramSambat: "६ माघ २०८३",
+    bikramSambatEn: "6 Magh 2083 BS",
+    gregorianDate: "२० जनवरी २०२७",
+    dayOfWeek: "बुधबार",
+    time: "साँझ ५:०० बजेदेखि",
+    timeEn: "5:00 PM onwards",
+    timeLabel: "भोज समय",
+    isoStart: "2027-01-20T17:00:00+05:45",
+    isoEnd: "2027-01-20T22:00:00+05:45", // calendar entry end; the card says "5 PM onwards"
+  },
+
+  // 4. Party Venue & Map Coordinates
+  //    Coordinates are the Ekantakuna area (approximate) — replace with the exact
+  //    pin from Google Maps (right-click the venue → copy the lat, lng).
+  feastVenue: {
+    name: "म्याजेस्टिक ग्र्याण्ड",
+    nameEn: "Majestic Grand",
+    subVenue: "विवाह भोज तथा प्रीति भोज स्थल",
+    address: "एकान्तकुना, ललितपुर",
+    coordinates: {
+      lat: 27.6668,
+      lng: 85.3058,
+    },
+    googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Majestic+Grand+Ekantakuna+Lalitpur",
+    landmarks: "",
+  },
+
+  // 5. Countdown Quote
+  countdown: {
+    sanskritQuote: "सप्तपदी — सखा सप्तपदा भव",
+    translation:
+      "सात पावन कदमसँगै जीवनभरको मित्रता, शक्ति र समर्पण।",
+  },
+
+  // 6. Unforgettable Memory Upload Section (Google Drive + Sheet Sync)
+  memoryWall: {
+    heading: "अविस्मरणीय सम्झना",
+    subtitle:
+      "दुलाहा वा दुलहीसँगका रमाइला पुराना तस्बिर वा शुभकामना सन्देश अहिले नै साझा गर्नुहोस्!",
+    uploadWebhookUrl:
+      "https://script.google.com/macros/s/AKfycbxOZj4Kv3rDnb_bTbMPi2iHCA4QyZDualhohBcSLh_viYhf-X1Dw-SyjFVVVICdRL-j/exec",
+  },
+
+  // 7. Personalized JPEG Invitation Card Download Settings
+  //    Chulai nimto: the whole household is invited. recipientSuffix is added
+  //    after the name typed on the card unless the name already says परिवार.
+  downloadCard: {
+    headerLabel: "चुलै निम्तो • सादर निमन्त्रणा",
+    recipientSuffix: "सपरिवार",
+    defaultRecipient: "आदरणीय अतिथि सपरिवार",
+    attendanceLine: "तपाईंको सपरिवार गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं",
+    footerNote: "प्रार्थी: समस्त श्रेष्ठ तथा शिख्रकार परिवार",
+    filePrefix: "Sushant-Deepika-Chulai-Nimto",
+  },
+
+  // 8. Audio Settings
+  audio: {
+    src: "audio.mp3",
+  },
+};

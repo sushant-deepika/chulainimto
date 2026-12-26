@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>चुलै निम्तो — शुभ विवाह प्रीति भोज | सुशान्त र दीपिका</title>
+  <meta name="description" content="सपरिवार निमन्त्रणा • ६ माघ २०८३ (Jan 20, 2027) • म्याजेस्टिक ग्र्याण्ड, एकान्तकुना। निमन्त्रणा खोल्न यहाँ थिच्नुहोस्।" />
+
+  <!-- Open Graph / WhatsApp Link Preview Meta Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Sushant &amp; Deepika — Chulai Nimto" />
+  <meta property="og:url" content="https://raffins.github.io/sushant-deepika-chulo-nimto/" />
+  <meta property="og:title" content="चुलै निम्तो • शुभ विवाह प्रीति भोज | Sushant &amp; Deepika" />
+  <meta property="og:description" content="सपरिवार निमन्त्रणा • ६ माघ २०८३ (Jan 20, 2027) • साँझ ५:०० बजेदेखि • म्याजेस्टिक ग्र्याण्ड, एकान्तकुना। निमन्त्रणा खोल्न थिच्नुहोस्।" />
+  <meta property="og:image" content="https://raffins.github.io/sushant-deepika-chulo-nimto/og-preview.jpg?v=5" />
+  <meta property="og:image:secure_url" content="https://raffins.github.io/sushant-deepika-chulo-nimto/og-preview.jpg?v=5" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="चुलै निम्तो • शुभ विवाह प्रीति भोज | Sushant &amp; Deepika" />
+  <meta name="twitter:description" content="६ माघ २०८३ (Jan 20, 2027) • म्याजेस्टिक ग्र्याण्ड, एकान्तकुना।" />
+  <meta name="twitter:image" content="https://raffins.github.io/sushant-deepika-chulo-nimto/og-preview.jpg?v=5" />
+  <meta name="theme-color" content="#8B0000" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Laila:wght@600;700&family=Noto+Serif+Devanagari:wght@400;500;600;700&family=Martel:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF6F0',
+            ivoryLight: '#FFFDF9',
+            crimson: '#8B0000',
+            crimsonBright: '#B22222',
+            gold: '#C59B27',
+            goldBright: '#D4AF37',
+            charcoal: '#2B1818',
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="desktop-backdrop">
+    <main class="invitation-shell" aria-label="Digital Wedding Invitation">
+
+      <!-- Audio, Ambient Petals & Confetti Overlays -->
+      <audio id="bg-audio" loop preload="auto"></audio>
+      <canvas id="ambient-canvas" class="pointer-events-none absolute inset-0 z-30 h-full w-full opacity-75"></canvas>
+      <canvas id="confetti-canvas" class="pointer-events-none absolute inset-0 z-50 h-full w-full"></canvas>
+
+      <!-- Memory Lightbox Modal -->
+      <div id="memory-lightbox" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/85 p-5 backdrop-blur-sm">
+        <button id="lightbox-close" type="button" aria-label="बन्द गर्नुहोस्" class="mb-3 self-end rounded-full border border-goldBright/60 bg-black/60 px-3 py-1 text-xs font-semibold text-goldBright">✕ बन्द गर्नुहोस्</button>
+        <div class="w-full overflow-hidden rounded-2xl border-2 border-goldBright/75 bg-ivoryLight p-2 shadow-2xl">
+          <img id="lightbox-img" src="" alt="सम्झनाको तस्बिर" class="max-h-[62dvh] w-full rounded-xl object-contain bg-ivory" />
+          <div class="px-2 py-2.5 text-center">
+            <span id="lightbox-tag" class="font-devanagari inline-block rounded-full bg-crimson px-2.5 py-0.5 text-[10.5px] font-semibold text-ivoryLight"></span>
+            <p id="lightbox-caption" class="font-devanagari mt-1 text-sm font-bold text-charcoal"></p>
+            <p id="lightbox-author" class="font-devanagari text-xs font-medium text-gold"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Personalized Card View & Mobile Save Modal -->
+      <div id="card-save-modal" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-sm">
+        <button id="card-modal-close" type="button" aria-label="बन्द गर्नुहोस्" class="mb-2 self-end rounded-full border border-goldBright/65 bg-black/65 px-3 py-1 font-devanagari text-xs font-semibold text-goldBright">✕ बन्द गर्नुहोस्</button>
+        <div class="flex w-full max-w-[360px] flex-col items-center rounded-2xl border-2 border-goldBright/80 bg-ivoryLight p-3 text-center shadow-2xl">
+          <img id="card-modal-img" src="" alt="तपाईंको निमन्त्रणा कार्ड" class="max-h-[58dvh] w-auto rounded-xl border border-gold/60 object-contain shadow-md" />
+          <p class="font-devanagari mt-2 text-[11.5px] font-medium text-charcoal/80">
+            फोनमा सेभ गर्न फोटोमा थिचिराख्नुहोस्
+          </p>
+          <div class="mt-2.5 flex w-full gap-2">
+            <button id="card-modal-share" type="button" class="font-devanagari hidden flex-1 rounded-full border border-goldBright bg-crimson px-3 py-2 text-[12px] font-semibold text-ivoryLight shadow">
+              फोटो सेभ / सेयर गर्नुहोस्
+            </button>
+            <a id="card-modal-dl" href="#" download="Wedding-Invitation.jpg" class="font-devanagari flex-1 rounded-full border border-gold bg-ivory px-3 py-2 text-[12px] font-semibold text-crimson shadow-sm">
+              डाउनलोड गर्नुहोस्
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sleek Floating Garnet-Gold Glass Music Toggle -->
+      <button
+        id="audio-toggle-btn"
+        type="button"
+        aria-label="संगीत खोल्नुहोस् वा बन्द गर्नुहोस्"
+        class="hidden absolute bottom-3.5 right-3.5 z-40 flex items-center gap-2 rounded-full border border-goldBright/75 bg-[#3B0806]/90 px-3.5 py-1.5 text-[11px] font-semibold tracking-wider text-[#F6DC8D] shadow-xl backdrop-blur-md transition hover:bg-crimson active:scale-95"
+      >
+        <span id="eq-bars" class="flex h-3.5 items-end gap-[2px]">
+          <span class="eq-bar h-2"></span>
+          <span class="eq-bar h-3"></span>
+          <span class="eq-bar h-1.5"></span>
+        </span>
+        <span id="audio-label" class="font-devanagari">संगीत</span>
+      </button>
+
+      <!-- Side Diamond Progress Indicators -->
+      <nav id="progress-dots" class="progress-dots hidden" aria-label="निमन्त्रणा खण्डहरू"></nav>
+
+      <!-- =====================================================================
+           SCREEN 0: 3D HINGED CARVED NEWARI TEMPLE OPENING DOORS
+           ===================================================================== -->
+      <div id="doors-overlay" class="doors-overlay" role="dialog" aria-modal="true" aria-label="निमन्त्रणा ढोका खोल्नुहोस्">
+        <div id="door-stage" class="door-stage">
+          <div class="door-aperture">
+            <div class="door-leaf door-leaf-left">
+              <img src="assets/door-leaf-left.jpg" alt="बायाँ नेवारी काठे ढोका" />
+            </div>
+            <div class="door-leaf door-leaf-right">
+              <img src="assets/door-leaf-right.jpg" alt="दायाँ नेवारी काठे ढोका" />
+            </div>
+          </div>
+          <img src="assets/door-frame.png" alt="नेवारी तोरण र काठे द्वार" class="door-frame-overlay" />
+        </div>
+
+        <div class="door-ui-layer">
+          <p class="door-top-caption">|| श्री गणेशाय नमः • शुभ विवाह ||</p>
+
+          <div class="mt-12 flex flex-col items-center">
+            <button id="open-doors-btn" type="button" class="seal-button" aria-label="निमन्त्रणा खोल्न यहाँ थिच्नुहोस्">
+              <span class="seal-aura-glow"></span>
+              <svg viewBox="0 0 96 118" class="h-full w-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="brassBase" cx="38%" cy="32%" r="68%">
+                    <stop offset="0%" stop-color="#F6DE92" />
+                    <stop offset="38%" stop-color="#C89E44" />
+                    <stop offset="75%" stop-color="#7D5A1B" />
+                    <stop offset="100%" stop-color="#3E280B" />
+                  </radialGradient>
+                  <linearGradient id="brassRim" x1="12" y1="8" x2="84" y2="86" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FCE7A2" />
+                    <stop offset="30%" stop-color="#B98E34" />
+                    <stop offset="65%" stop-color="#6B4A14" />
+                    <stop offset="100%" stop-color="#E6C36A" />
+                  </linearGradient>
+                  <radialGradient id="lacquerCore" cx="38%" cy="32%" r="68%">
+                    <stop offset="0%" stop-color="#7A1310" />
+                    <stop offset="58%" stop-color="#420706" />
+                    <stop offset="100%" stop-color="#1E0303" />
+                  </radialGradient>
+                  <linearGradient id="ringMetal" x1="26" y1="62" x2="70" y2="112" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FFEBA8" />
+                    <stop offset="35%" stop-color="#B68A32" />
+                    <stop offset="70%" stop-color="#5E4010" />
+                    <stop offset="100%" stop-color="#DFB85E" />
+                  </linearGradient>
+                </defs>
+
+                <g stroke="#2C1A06" stroke-width="1">
+                  <path d="M48 6 C52 13, 55 15, 48 20 C41 15, 44 13, 48 6 Z" fill="url(#brassBase)" />
+                  <path d="M48 6 C52 13, 55 15, 48 20 C41 15, 44 13, 48 6 Z" fill="url(#brassBase)" transform="rotate(30 48 48)" />
+                  <path d="M48 6 C52 13, 55 15, 48 20 C41 15, 44 13, 48 6 Z" fill="url(#brassBase)" transform="rotate(60 48 48)" />
+                  <path d="M48 6 C52 13, 55 15, 48 20 C41 15, 44 13, 48 6 Z" fill="url(#brassBase)" transform="rotate(90 48 48)" />
+                  <path d="M48 6 C52 13, 55 15, 48 20 C41 15, 44 13, 48 6 Z" fill="url(#brassBase)" transform="rotate(120 48 48)" />
+                  <path d="M48 6 C52 13, 55 15, 48 20 C41 15, 44 13, 48 6 Z" fill="url(#brassBase)" transform="rotate(150 48 48)" />
+                  <path d="M48 6 C52 13, 55 15, 48 20 C41 15, 44 13, 48 6 Z" fill="url(#brassBase)" transform="rotate(180 48 48)" />
+                  <path d="M48 6 C52 13, 55 15, 48 20 C41 15, 44 13, 48 6 Z" fill="url(#brassBase)" transform="rotate(210 48 48)" />
+                  <path d="M48 6 C52 13, 55 15, 48 20 C41 15, 44 13, 48 6 Z" fill="url(#brassBase)" transform="rotate(240 48 48)" />
+                  <path d="M48 6 C52 13, 55 15, 48 20 C41 15, 44 13, 48 6 Z" fill="url(#brassBase)" transform="rotate(270 48 48)" />
+                  <path d="M48 6 C52 13, 55 15, 48 20 C41 15, 44 13, 48 6 Z" fill="url(#brassBase)" transform="rotate(300 48 48)" />
+                  <path d="M48 6 C52 13, 55 15, 48 20 C41 15, 44 13, 48 6 Z" fill="url(#brassBase)" transform="rotate(330 48 48)" />
+                </g>
+
+                <circle cx="48" cy="48" r="33" fill="url(#brassBase)" stroke="#2A1906" stroke-width="1.4" />
+                <circle cx="48" cy="48" r="29" fill="none" stroke="url(#brassRim)" stroke-width="1.4" />
+                <circle cx="48" cy="48" r="25.5" fill="none" stroke="#F8E29B" stroke-width="1.2" stroke-dasharray="1.8 3.2" opacity="0.85" />
+                <circle cx="48" cy="48" r="23.5" fill="url(#lacquerCore)" stroke="#3B250A" stroke-width="1.2" />
+
+                <circle cx="48" cy="18.5" r="1.8" fill="#FCE7A2" stroke="#3E280B" stroke-width="0.7" />
+                <circle cx="48" cy="77.5" r="1.8" fill="#FCE7A2" stroke="#3E280B" stroke-width="0.7" />
+                <circle cx="18.5" cy="48" r="1.8" fill="#FCE7A2" stroke="#3E280B" stroke-width="0.7" />
+                <circle cx="77.5" cy="48" r="1.8" fill="#FCE7A2" stroke="#3E280B" stroke-width="0.7" />
+
+                <g class="seal-knocker-ring">
+                  <rect x="43.5" y="68.5" width="9" height="8.5" rx="3" fill="url(#brassBase)" stroke="#2A1906" stroke-width="1" />
+                  <circle cx="48" cy="91" r="19" stroke="#241505" stroke-width="7" />
+                  <circle cx="48" cy="91" r="19" stroke="url(#ringMetal)" stroke-width="4.6" />
+                  <circle cx="48" cy="91" r="17.3" stroke="#FFF2C4" stroke-width="0.7" opacity="0.55" />
+                </g>
+              </svg>
+              <span class="sd-seal-logo-wrap">
+                <img src="assets/sdlogo.png" alt="S &amp; D Wedding Seal" class="sd-seal-logo-img" />
+              </span>
+            </button>
+          </div>
+
+          <div class="door-bottom-plaque">
+            <p id="door-couple-names" class="font-nepali-calligraphy monogram-shimmer text-[26px] font-bold tracking-wide">
+              सुशान्त र दीपिका
+            </p>
+            <div class="ornament-divider" aria-hidden="true"></div>
+            <p class="font-devanagari text-[11px] font-medium tracking-wider text-ivoryLight/90">
+              निमन्त्रणा खोल्न मुद्रामा थिच्नुहोस्
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           MAIN SCROLL-SNAP INVITATION CONTAINER (6 CURATED PAGES)
+           ===================================================================== -->
+      <div id="snap-container" class="snap-container is-blurred">
+
+        <!-- PAGE 1: HERO & FAMILY BLESSINGS (Compact, Filled, Background-Faded Portrait) -->
+        <section id="sec-hero" class="snap-section bg-theme-embossed" data-section="0" aria-label="मुख्य निमन्त्रणा र परिवार परिचय">
+          <div class="section-frame items-center justify-between text-center">
+            <div class="w-full reveal-up is-visible">
+              <p id="hero-auspicious" class="font-devanagari text-[11.5px] font-semibold tracking-wider text-gold">|| श्री गणेशाय नमः ||</p>
+              <p id="hero-ceremony-title" class="font-newari-title text-[15px] tracking-[0.08em] text-crimson">शुभ विवाह प्रीति भोज • चुलै निम्तो</p>
+            </div>
+
+            <!-- Larger Borderless Portrait Blending Seamlessly into Background -->
+            <div class="hero-portrait-fade reveal-up is-visible">
+              <img
+                id="hero-portrait-img"
+                src="assets/couple-portrait.jpg"
+                alt="नेवारी विवाह पोशाकमा सुशान्त र दीपिका"
+              />
+            </div>
+
+            <!-- Bold Couple Names & Compact Invitation Verse -->
+            <div class="reveal-up is-visible relative z-10 w-full">
+              <h1 class="font-nepali-calligraphy text-[33px] font-bold leading-none sm:text-[37px]">
+                <span id="hero-groom-name" class="couple-name-crimson">सुशान्त</span>
+                <span class="mx-1.5 text-2xl font-semibold text-gold">र</span>
+                <span id="hero-bride-name" class="couple-name-crimson">दीपिका</span>
+              </h1>
+              
+              <div class="ornament-divider" aria-hidden="true"></div>
+              <p id="hero-verse" class="font-devanagari mx-auto max-w-[305px] text-[11px] leading-snug text-charcoal/90"></p>
+            </div>
+
+            <!-- Compact Vellum Family Crest Cards -->
+            <div class="reveal-up is-visible grid w-full grid-cols-2 gap-1.5 text-left">
+              <div class="rounded-xl border border-gold/45 bg-ivory/85 px-2 py-1.5 shadow-sm">
+                <p id="groom-family-heading" class="font-devanagari text-[11px] font-bold text-crimson"></p>
+                <p id="groom-family-name" class="font-newari-title text-[14px] leading-tight text-charcoal"></p>
+                <p id="groom-grandparents" class="font-devanagari mt-0.5 text-[11px] leading-tight text-charcoal/85"></p>
+                <p id="groom-parents" class="font-devanagari mt-0.5 text-[11px] font-semibold leading-tight text-charcoal"></p>
+              </div>
+              <div class="rounded-xl border border-gold/45 bg-ivory/85 px-2 py-1.5 shadow-sm">
+                <p id="bride-family-heading" class="font-devanagari text-[11px] font-bold text-crimson"></p>
+                <p id="bride-family-name" class="font-newari-title text-[14px] leading-tight text-charcoal"></p>
+                <p id="bride-grandparents" class="font-devanagari mt-0.5 text-[11px] leading-tight text-charcoal/85"></p>
+                <p id="bride-parents" class="font-devanagari mt-0.5 text-[11px] font-semibold leading-tight text-charcoal"></p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="window.scrollToSection(1)"
+              class="animate-float-cue inline-flex items-center gap-1.5 rounded-full border border-gold/70 bg-ivoryLight px-4 py-0.5 font-devanagari text-[10.5px] font-semibold text-crimson shadow-sm transition hover:bg-crimson hover:text-ivoryLight"
+            >
+              <span>तल सार्नुहोस्</span>
+              <span>↓</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- PAGE 2: LIVE COUNTDOWN TIMER -->
+        <section id="sec-countdown" class="snap-section bg-theme-diya" data-section="1" aria-label="शुभ घडीको प्रतीक्षा">
+          <div class="section-frame-dark items-center text-center">
+            <div class="pt-2 reveal-up">
+              <p class="kicker text-goldBright">उल्टो गन्ती</p>
+              <h2 class="font-newari-title mt-1 text-2xl text-ivoryLight">शुभ घडीको प्रतीक्षा</h2>
+              <div class="ornament-divider" aria-hidden="true"></div>
+            </div>
+
+            <div class="reveal-up reveal-delay-1 my-auto w-full">
+              <div class="grid grid-cols-4 gap-2">
+                <div class="countdown-plaque py-3.5">
+                  <span id="cd-days" class="font-newari-title monogram-shimmer block text-3xl leading-none">००</span>
+                  <span class="font-devanagari mt-1.5 block text-[11px] font-semibold text-ivoryLight/85">दिन</span>
+                </div>
+                <div class="countdown-plaque py-3.5">
+                  <span id="cd-hours" class="font-newari-title monogram-shimmer block text-3xl leading-none">००</span>
+                  <span class="font-devanagari mt-1.5 block text-[11px] font-semibold text-ivoryLight/85">घण्टा</span>
+                </div>
+                <div class="countdown-plaque py-3.5">
+                  <span id="cd-mins" class="font-newari-title monogram-shimmer block text-3xl leading-none">००</span>
+                  <span class="font-devanagari mt-1.5 block text-[11px] font-semibold text-ivoryLight/85">मिनेट</span>
+                </div>
+                <div class="countdown-plaque py-3.5">
+                  <span id="cd-secs" class="font-newari-title monogram-shimmer block text-3xl leading-none">००</span>
+                  <span class="font-devanagari mt-1.5 block text-[11px] font-semibold text-ivoryLight/85">सेकेण्ड</span>
+                </div>
+              </div>
+
+              <p id="countdown-status" class="font-devanagari mt-3 text-xs font-semibold text-goldBright"></p>
+              <p id="feast-countdown-pill" class="font-devanagari mx-auto mt-2 inline-block rounded-full border border-goldBright/70 bg-[#520A07]/90 px-4 py-1 text-[11.5px] font-semibold text-[#F6DC8D] shadow-md"></p>
+
+              <div class="mt-5 rounded-2xl border border-goldBright/45 bg-black/40 px-4 py-4 backdrop-blur-sm">
+                <p id="quote-sanskrit" class="font-newari-title text-base text-goldBright"></p>
+                <p id="quote-translation" class="font-devanagari mt-1.5 text-xs leading-relaxed text-ivoryLight/95"></p>
+              </div>
+            </div>
+
+            <div class="font-devanagari pb-1 text-[11.5px] font-medium text-goldBright/85">
+              निमन्त्रणा कार्डका लागि तल सार्नुहोस् ↓
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 3: DOWNLOAD INVITATION + ADD TO CALENDAR -->
+        <section id="sec-download" class="snap-section bg-theme-embossed" data-section="2" aria-label="निमन्त्रणा कार्ड डाउनलोड र पात्रो">
+          <div class="section-frame items-center text-center">
+            <div class="pt-0.5 reveal-up">
+              <p class="kicker text-gold">सपरिवार निमन्त्रणा</p>
+              <h2 class="font-newari-title mt-0.5 text-lg text-crimson">निमन्त्रणा डाउनलोड र पात्रो</h2>
+              <div class="ornament-divider" aria-hidden="true"></div>
+            </div>
+
+            <div class="reveal-up reveal-delay-1 my-auto w-full space-y-2">
+              <div class="text-left">
+                <label for="recipient-name-input" class="font-devanagari block text-[11px] font-bold text-charcoal/85">
+                  निमन्त्रित परिवारको नाम लेख्नुहोस् <span class="font-medium text-charcoal/60">(“सपरिवार” आफैं थपिन्छ)</span>
+                </label>
+                <input
+                  id="recipient-name-input"
+                  type="text"
+                  maxlength="46"
+                  placeholder="जस्तै: श्री राजेश तुलाधर"
+                  class="font-devanagari mt-1 w-full rounded-xl border border-gold/65 bg-ivoryLight px-3 py-1.5 text-xs font-medium text-charcoal placeholder-charcoal/40 focus:border-crimson focus:outline-none"
+                />
+              </div>
+
+              <div class="mx-auto w-[198px] overflow-hidden rounded-xl border-2 border-gold/80 bg-ivoryLight shadow-2xl ring-1 ring-crimson/20">
+                <canvas id="invite-card-canvas" width="1080" height="1512" class="block h-auto w-full"></canvas>
+              </div>
+
+              <div class="space-y-1.5">
+                <button
+                  id="download-jpeg-btn"
+                  type="button"
+                  class="font-devanagari inline-flex w-full items-center justify-center gap-2 rounded-full border border-goldBright bg-crimson px-5 py-2 text-[12px] font-semibold text-ivoryLight shadow-md transition hover:bg-crimsonBright active:scale-95"
+                >
+                  <svg class="h-4 w-4 text-goldBright" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+                  </svg>
+                  <span>निमन्त्रणा कार्ड डाउनलोड गर्नुहोस्</span>
+                </button>
+
+                <button
+                  id="add-calendar-btn"
+                  type="button"
+                  class="font-devanagari inline-flex w-full items-center justify-center gap-2 rounded-full border border-gold bg-ivoryLight px-5 py-1.5 text-[11.5px] font-semibold text-crimson shadow-sm transition hover:bg-gold/15 active:scale-95"
+                >
+                  <svg class="h-3.5 w-3.5 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <span>पात्रोमा सेभ गर्नुहोस्</span>
+                </button>
+              </div>
+              <p id="download-status" class="font-devanagari hidden text-[11px] font-semibold text-crimson"></p>
+            </div>
+
+            <div class="font-devanagari pb-0.5 text-[10.5px] text-charcoal/65">
+              कार्ड डाउनलोड वा पात्रोमा मिति सेभ गर्नुहोस्
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 4: SHARE A MEMORY & MESSAGE (AIRY TABBED COMPOSER + FULL GALLERY) -->
+        <section id="sec-memory" class="snap-section bg-theme-diya" data-section="3" aria-label="अविस्मरणीय सम्झना">
+          <div class="section-frame-dark">
+            <div class="shrink-0 pt-0.5 text-center reveal-up">
+              <p class="kicker text-goldBright">शुभकामना र सम्झना</p>
+              <h2 id="memory-heading" class="font-newari-title mt-0.5 text-xl text-ivoryLight">अविस्मरणीय सम्झना • फोटो वा सन्देश</h2>
+              <div class="ornament-divider" aria-hidden="true"></div>
+              <p id="memory-subtitle" class="font-devanagari mx-auto mt-0.5 max-w-[300px] text-[11.5px] leading-snug text-ivoryLight/85"></p>
+            </div>
+
+            <!-- Clean Segmented Mode Switcher -->
+            <div class="reveal-up reveal-delay-1 shrink-0 grid grid-cols-2 gap-1.5 rounded-full border border-goldBright/45 bg-black/45 p-1 backdrop-blur-sm">
+              <button
+                id="memory-tab-share"
+                type="button"
+                aria-selected="true"
+                class="memory-tab-btn is-active font-devanagari flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[12px] font-semibold transition"
+              >
+                <span>✎</span>
+                <span>साझा गर्नुहोस्</span>
+              </button>
+              <button
+                id="memory-tab-gallery"
+                type="button"
+                aria-selected="false"
+                class="memory-tab-btn font-devanagari flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[12px] font-semibold transition"
+              >
+                <span>सजाइएका सम्झना</span>
+                <span id="memory-count" class="rounded-full bg-goldBright/20 px-2 py-0.5 text-[10.5px] font-bold text-goldBright">०</span>
+              </button>
+            </div>
+
+            <!-- Panel A: Spacious, Breathable Memory Composer -->
+            <div id="memory-panel-share" class="reveal-up reveal-delay-1 flex min-h-0 flex-1 flex-col justify-between">
+              <form id="memory-form" class="memory-composer-card flex min-h-0 flex-1 flex-col justify-between overflow-y-auto rounded-2xl border border-goldBright/75 bg-ivoryLight p-4 text-charcoal shadow-2xl">
+                <div class="space-y-3">
+                  <!-- Tag With Bride / Groom / Both -->
+                  <div>
+                    <p class="font-devanagari mb-1.5 text-[11px] font-bold uppercase tracking-wider text-crimson/85">यो सम्झना कोसँग जोडिएको छ?</p>
+                    <div class="grid grid-cols-3 gap-2">
+                      <label class="cursor-pointer">
+                        <input type="radio" name="memoryWith" value="दुलहीसँग" class="peer sr-only" />
+                        <div class="font-devanagari rounded-xl border border-gold/50 bg-ivory py-2 text-center text-[11.5px] font-semibold text-charcoal transition peer-checked:border-crimson peer-checked:bg-crimson peer-checked:text-ivoryLight peer-checked:shadow-sm">
+                          दुलहीसँग
+                        </div>
+                      </label>
+                      <label class="cursor-pointer">
+                        <input type="radio" name="memoryWith" value="दुलहासँग" class="peer sr-only" />
+                        <div class="font-devanagari rounded-xl border border-gold/50 bg-ivory py-2 text-center text-[11.5px] font-semibold text-charcoal transition peer-checked:border-crimson peer-checked:bg-crimson peer-checked:text-ivoryLight peer-checked:shadow-sm">
+                          दुलहासँग
+                        </div>
+                      </label>
+                      <label class="cursor-pointer">
+                        <input type="radio" name="memoryWith" value="दुवैजनासँग" checked class="peer sr-only" />
+                        <div class="font-devanagari rounded-xl border border-gold/50 bg-ivory py-2 text-center text-[11.5px] font-semibold text-charcoal transition peer-checked:border-crimson peer-checked:bg-crimson peer-checked:text-ivoryLight peer-checked:shadow-sm">
+                          दुवैजनासँग
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Mandatory Name -->
+                  <div>
+                    <label for="memory-author" class="font-devanagari mb-1 block text-[11.5px] font-bold text-charcoal">
+                      तपाईंको शुभ नाम <span class="text-crimson">*</span>
+                    </label>
+                    <input
+                      id="memory-author"
+                      type="text"
+                      required
+                      placeholder="नाम लेख्नुहोस् (अनिवार्य)"
+                      class="font-devanagari w-full rounded-xl border border-gold/60 bg-ivory px-3 py-2.5 text-xs text-charcoal placeholder-charcoal/45 focus:border-crimson focus:outline-none focus:ring-1 focus:ring-crimson/30"
+                    />
+                  </div>
+
+                  <!-- Optional Photo Upload Tile -->
+                  <div>
+                    <div class="mb-1 flex items-center justify-between">
+                      <span class="font-devanagari text-[11.5px] font-bold text-charcoal">अविस्मरणीय तस्बिर <span class="font-normal text-charcoal/60">(ऐच्छिक)</span></span>
+                      <button id="memory-photo-clear" type="button" class="hidden font-devanagari text-[11px] font-semibold text-crimson underline">फोटो हटाउनुहोस्</button>
+                    </div>
+                    <label for="memory-photo-input" class="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-gold/80 bg-ivory/90 px-3 py-2.5 transition hover:border-crimson hover:bg-crimson/[0.04]">
+                      <img id="memory-preview-thumb" src="" alt="छनोट गरिएको फोटो" class="hidden h-12 w-12 shrink-0 rounded-lg border border-gold/70 object-cover shadow-sm" />
+                      <div id="memory-drop-placeholder" class="flex items-center gap-2.5 text-crimson">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-crimson/10 text-crimson">
+                          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                          </svg>
+                        </span>
+                        <div class="text-left">
+                          <span id="memory-file-label" class="font-devanagari block text-[12px] font-semibold text-crimson">फोटो छान्नुहोस्</span>
+                          <span class="font-devanagari block text-[10.5px] text-charcoal/60">दुलाहा वा दुलहीसँगको रमाइलो पल</span>
+                        </div>
+                      </div>
+                      <input id="memory-photo-input" type="file" accept="image/*" class="sr-only" />
+                    </label>
+                  </div>
+
+                  <!-- Optional Message -->
+                  <div>
+                    <label for="memory-caption" class="font-devanagari mb-1 block text-[11.5px] font-bold text-charcoal">
+                      शुभकामना सन्देश वा नोट <span class="font-normal text-charcoal/60">(ऐच्छिक)</span>
+                    </label>
+                    <textarea
+                      id="memory-caption"
+                      rows="3"
+                      placeholder="सुशान्त र दीपिकाको नयाँ जीवनका लागि मीठो सन्देश वा रमाइलो सम्झना लेख्नुहोस्..."
+                      class="font-devanagari w-full resize-none rounded-xl border border-gold/60 bg-ivory px-3 py-2 text-xs leading-relaxed text-charcoal placeholder-charcoal/45 focus:border-crimson focus:outline-none focus:ring-1 focus:ring-crimson/30"
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="mt-3 space-y-1.5">
+                  <p id="memory-error" class="font-devanagari hidden text-center text-[11.5px] font-semibold text-crimson"></p>
+                  <button
+                    id="memory-submit-btn"
+                    type="submit"
+                    class="font-devanagari w-full rounded-full border border-goldBright bg-crimson py-2.5 text-xs font-semibold text-ivoryLight shadow-md transition hover:bg-crimsonBright active:scale-95"
+                  >
+                    सम्झना / सन्देश पठाउनुहोस्
+                  </button>
+                  <button
+                    id="memory-jump-gallery"
+                    type="button"
+                    class="font-devanagari block w-full pt-0.5 text-center text-[11.5px] font-semibold text-crimson/85 underline decoration-gold/70 underline-offset-2 hover:text-crimson"
+                  >
+                    अरुले पठाएका सम्झना र सन्देश हेर्नुहोस् →
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Panel B: Spacious Full-Height Memories & Wishes Gallery -->
+            <div id="memory-panel-gallery" class="hidden min-h-0 flex-1 flex-col gap-2">
+              <p id="memory-toast" class="font-devanagari hidden shrink-0 rounded-xl border border-goldBright/70 bg-ivoryLight/95 px-3 py-2 text-center text-[12px] font-bold text-crimson shadow"></p>
+              <div id="memory-gallery" class="grid min-h-0 flex-1 auto-rows-max grid-cols-2 gap-2.5 overflow-y-auto pr-0.5"></div>
+              <button
+                id="memory-jump-share"
+                type="button"
+                class="font-devanagari shrink-0 rounded-full border border-goldBright/75 bg-black/45 py-2 text-[12px] font-semibold text-goldBright backdrop-blur-sm transition hover:bg-crimson hover:text-ivoryLight"
+              >
+                + अर्को फोटो वा शुभकामना थप्नुहोस्
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 5: PARTY DATE (3 MAGH) + PARTY PALACE LOCATION MAP (UNIFIED CARD) -->
+        <section id="sec-party" class="snap-section bg-theme-jhumka" data-section="4" aria-label="विवाह भोज मिति र स्थान">
+          <div class="section-frame items-center text-center gap-2.5">
+            <div class="shrink-0 reveal-up">
+              <p id="fday-badge" class="font-devanagari kicker text-gold">शुभ विवाह प्रीति भोज</p>
+              <h2 class="font-newari-title mt-1 text-xl leading-tight text-crimson">विवाह भोज मिति र स्थान</h2>
+              <div class="ornament-divider" aria-hidden="true"></div>
+            </div>
+
+            <!-- Unified Party Date + Taller Map + Venue Folio Card -->
+            <div class="reveal-up reveal-delay-1 flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-2xl border border-gold/80 bg-ivoryLight/95 shadow-lg ring-1 ring-inset ring-crimson/15">
+              <!-- Top Date & Time Ribbon (Directly Joined Above Map) -->
+              <div class="shrink-0 flex items-center justify-between gap-2 border-b border-gold/50 bg-gradient-to-r from-crimson/[0.06] via-ivoryLight to-gold/[0.08] px-3.5 py-2.5">
+                <div class="text-left">
+                  <p id="fday-bs-np" class="font-newari-title text-[20px] leading-none text-crimson"></p>
+                  <p id="fday-day" class="font-devanagari mt-1 text-[11px] font-semibold text-charcoal/80"></p>
+                </div>
+                <span class="h-7 w-[1px] shrink-0 bg-gradient-to-b from-transparent via-gold/75 to-transparent"></span>
+                <div class="text-right">
+                  <p id="fday-greg" class="font-devanagari text-[15px] font-bold leading-none text-charcoal"></p>
+                  <p id="fday-time" class="font-devanagari mt-1 inline-block rounded-full border border-gold/55 bg-ivory px-2 py-0.5 text-[10.5px] font-bold text-crimson"></p>
+                </div>
+              </div>
+
+              <!-- Seamless Interactive Party Palace Map -->
+              <div class="relative min-h-[190px] w-full flex-1 overflow-hidden border-b border-gold/45 bg-[#F4ECE0]">
+                <div id="feast-venue-map" class="h-full w-full"></div>
+                <div id="feast-venue-map-fallback" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-[#F4ECE0] p-4 text-center">
+                  <svg viewBox="0 0 260 130" class="h-28 w-full" fill="none">
+                    <path d="M10 95 Q85 75 130 62 T250 38" stroke="#C59B27" stroke-width="3" stroke-dasharray="5 4" />
+                    <path d="M40 20 Q110 55 130 62 T215 110" stroke="#8B0000" stroke-opacity="0.3" stroke-width="2" />
+                    <circle cx="130" cy="58" r="24" fill="#8B0000" fill-opacity="0.1" stroke="#C59B27" stroke-width="1" />
+                    <path d="M130 16 C113 16 101 28 101 44 C101 62 130 88 130 88 C130 88 159 62 159 44 C159 28 147 16 130 16 Z" fill="#8B0000" stroke="#D4AF37" stroke-width="2.2" />
+                    <circle cx="130" cy="44" r="20" fill="#FFFDF8" stroke="#D4AF37" stroke-width="1.5" />
+                    <image href="assets/sdlogo.png" x="112" y="26" width="36" height="36" preserveAspectRatio="xMidYMid meet" />
+                  </svg>
+                  <p class="font-devanagari text-xs font-semibold text-crimson">म्याजेस्टिक ग्र्याण्ड • ६ माघ</p>
+                </div>
+              </div>
+
+              <!-- Integrated Venue Details Footer -->
+              <div class="shrink-0 bg-gradient-to-b from-ivoryLight to-ivory px-3.5 py-2.5 text-center">
+                <h3 id="feast-venue-name" class="font-newari-title text-[19px] leading-tight text-crimson"></h3>
+                <p id="feast-venue-sub" class="font-devanagari text-[11.5px] font-semibold text-gold"></p>
+                <p id="feast-venue-address" class="font-devanagari mt-0.5 text-[12px] font-medium leading-snug text-charcoal"></p>
+                <p id="feast-venue-landmarks" class="font-devanagari mt-0.5 text-[10.5px] text-charcoal/75"></p>
+              </div>
+            </div>
+
+            <div class="shrink-0 reveal-up reveal-delay-2 flex flex-wrap items-center justify-center gap-2 pt-0.5">
+              <a
+                id="feast-venue-maps-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 rounded-full border border-goldBright bg-crimson px-5 py-2 font-devanagari text-[12px] font-semibold text-ivoryLight shadow-lg transition hover:bg-crimsonBright active:scale-95"
+              >
+                <svg class="h-4 w-4 text-goldBright" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>नक्सामा हेर्नुहोस्</span>
+              </a>
+              <button
+                id="copy-feast-address-btn"
+                type="button"
+                class="font-devanagari inline-flex items-center gap-1 rounded-full border border-gold bg-ivoryLight px-4 py-2 text-[12px] font-semibold text-crimson shadow-sm transition hover:bg-gold/15 active:scale-95"
+              >
+                <span>ठेगाना कपी</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 6: CLOSING BLESSING CARD -->
+        <section id="sec-closing" class="snap-section bg-theme-diya" data-section="5" aria-label="शुभकामना र आभार">
+          <div class="section-frame-dark items-center text-center">
+            <div class="pt-1 reveal-up">
+              <p class="font-newari-title text-xs tracking-widest text-goldBright">|| शुभम् भवतु ||</p>
+              <svg viewBox="0 0 64 64" class="mx-auto mt-1 h-9 w-9 text-goldBright" fill="none">
+                <path d="M32 14 C27 9, 21 10, 19 14 C24 15, 28 16, 32 14 Z" fill="currentColor" />
+                <path d="M32 14 C37 9, 43 10, 45 14 C40 15, 36 16, 32 14 Z" fill="currentColor" />
+                <circle cx="32" cy="17" r="4.5" fill="#F8E7B0" />
+                <path d="M24 22 H40 L37 26 C44 30, 45 41, 38 47 H26 C19 41, 20 30, 27 26 Z" fill="currentColor" />
+                <path d="M24 50 H40 L42 53 H22 Z" fill="currentColor" />
+              </svg>
+            </div>
+
+            <div class="reveal-up reveal-delay-1 my-auto flex w-full flex-col items-center">
+              <div class="h-40 w-40 overflow-hidden rounded-full border-2 border-goldBright/90 bg-ivory p-1 shadow-2xl ring-4 ring-goldBright/20">
+                <img
+                  id="closing-blessing-img"
+                  src="assets/couple-blessing.jpg"
+                  alt="नमस्ते मुद्रामा सुशान्त र दीपिका"
+                  class="h-full w-full rounded-full object-cover"
+                />
+              </div>
+
+              <p id="closing-names" class="font-nepali-calligraphy monogram-shimmer mt-2.5 text-[30px] font-bold tracking-wide">
+                सुशान्त र दीपिका
+              </p>
+              <div class="mt-0.5 flex items-center justify-center gap-2.5">
+                <span class="h-[1px] w-8 bg-gradient-to-r from-transparent to-goldBright/85"></span>
+                <p id="closing-monogram" class="font-nepali-calligraphy monogram-shimmer text-base font-bold">
+                  S <span class="font-serif-italic text-base font-normal">&amp;</span> D
+                </p>
+                <span class="h-[1px] w-8 bg-gradient-to-l from-transparent to-goldBright/85"></span>
+              </div>
+
+              <!-- Centered Single Party Date & Venue Pill -->
+              <div class="mt-3 w-full max-w-[290px] rounded-xl border border-goldBright/55 bg-black/40 px-4 py-2.5 backdrop-blur-sm">
+                <p class="font-devanagari text-[11px] font-semibold text-goldBright">विवाह प्रीति भोज</p>
+                <p id="closing-fday-np" class="font-newari-title text-lg text-ivoryLight"></p>
+                <p id="closing-fday-en" class="text-[11px] text-ivoryLight/80"></p>
+              </div>
+            </div>
+
+            <div class="reveal-up reveal-delay-2 space-y-2 pb-1">
+              <p class="font-devanagari text-[13px] font-medium leading-relaxed text-ivoryLight">
+                तपाईंको सपरिवार गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं
+              </p>
+              <p class="font-devanagari text-[12px] font-semibold text-goldBright/95">
+                प्रार्थी: समस्त श्रेष्ठ तथा शिख्रकार परिवार
+              </p>
+              <button
+                id="replay-doors-btn"
+                type="button"
+                class="font-devanagari mt-1 inline-flex items-center gap-1.5 rounded-full border border-goldBright/75 bg-black/40 px-4 py-1.5 text-[11.5px] font-semibold text-[#F6DC8D] transition hover:bg-crimson/80"
+              >
+                ↺ ढोका पुनः खोल्नुहोस्
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
