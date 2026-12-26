@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ============================================================================
  * HINDU & NEWARI DIGITAL WEDDING INVITATION — CONFIGURATION FILE
  * ============================================================================
@@ -16,9 +16,9 @@ window.WEDDING_CONFIG = {
     monogram: "सु र दी",
     monogramEn: "S & D",
     auspiciousHeader: "|| श्री गणेशाय नमः ||",
-    ceremonyTitleDevanagari: "शुभ विवाह प्रीति भोज • चुलै निम्तो",
+    ceremonyTitleDevanagari: "शुभ विवाह प्रीति भोज • चुलैनिम्तो",
     invitationVerse:
-      "आदरणीय बुवाआमा, मान्यजन तथा पितृहरूको आशीर्वादले सुशान्त र दीपिकाको पावन विवाह उपलक्ष्यमा आयोजित प्रीति भोज समारोहमा यहाँको परिवारका सम्पूर्ण सदस्यसहित (चुलै निम्तो) गरिमामय उपस्थितिको हार्दिक निमन्त्रणा गर्दछौं।",
+      "आदरणीय बुवाआमा, मान्यजन तथा पितृहरूको आशीर्वादले सुशान्त र दीपिकाको पावन विवाह उपलक्ष्यमा आयोजित प्रीति भोज समारोहमा यहाँको परिवारका सम्पूर्ण सदस्यसहित (चुलैनिम्तो) गरिमामय उपस्थितिको हार्दिक निमन्त्रणा गर्दछौं।",
     portraitImage: "assets/couple-portrait.jpg",
     blessingImage: "assets/couple-blessing.jpg",
   },
@@ -90,15 +90,15 @@ window.WEDDING_CONFIG = {
   },
 
   // 7. Personalized JPEG Invitation Card Download Settings
-  //    Chulai nimto: the whole household is invited. recipientSuffix is added
+  //    चुलैनिम्तो: the whole household is invited. recipientSuffix is added
   //    after the name typed on the card unless the name already says परिवार.
   downloadCard: {
-    headerLabel: "चुलै निम्तो • सादर निमन्त्रणा",
+    headerLabel: "चुलैनिम्तो • सादर निमन्त्रणा",
     recipientSuffix: "सपरिवार",
     defaultRecipient: "आदरणीय अतिथि सपरिवार",
     attendanceLine: "तपाईंको सपरिवार गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं",
     footerNote: "प्रार्थी: समस्त श्रेष्ठ तथा शिख्रकार परिवार",
-    filePrefix: "Sushant-Deepika-Chulai-Nimto",
+    filePrefix: "Sushant-Deepika-Chulainimto",
   },
 
   // 8. Audio Settings

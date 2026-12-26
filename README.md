@@ -1,7 +1,7 @@
-# Sushant & Deepika — Chulai Nimto (चुलै निम्तो)
+﻿# Sushant & Deepika — Chulainimto (चुलैनिम्तो)
 
 Digital invitation to the **wedding feast** (६ माघ २०८३ / Jan 20, 2027, 5 PM onwards,
-Majestic Grand, Ekantakuna) for households invited as **chulai nimto**: the whole family.
+Majestic Grand, Ekantakuna) for households invited as **चुलैनिम्तो**: the whole family.
 Sister site of the party-only invitation (`sushant-deepika-wedding`) and the Janti
 invitation (`sushant-deepika-janti`).
 
@@ -9,7 +9,7 @@ Static site: HTML + Tailwind CDN + vanilla JS. Hosted on GitHub Pages.
 
 ## What is different from the party site
 
-- The hero title reads "शुभ विवाह प्रीति भोज • चुलै निम्तो" and the verse invites the
+- The hero title reads "शुभ विवाह प्रीति भोज • चुलैनिम्तो" and the verse invites the
   whole family.
 - On the downloadable card, "सपरिवार" is added after the name the guest types
   (e.g. "श्री राजेश तुलाधर" → "श्री राजेश तुलाधर सपरिवार"). Names that already contain

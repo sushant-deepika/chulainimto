@@ -1324,7 +1324,7 @@
         try {
           await navigator.share({
             files: [currentFile],
-            title: `${cfg.couple.groomFirstNameEn} & ${cfg.couple.brideFirstNameEn} — Chulai Nimto`,
+            title: `${cfg.couple.groomFirstNameEn} & ${cfg.couple.brideFirstNameEn} — Chulainimto`,
           });
         } catch (_) {}
       });
@@ -1384,7 +1384,7 @@
               a.remove();
             }
 
-            statusEl.textContent = `"${rawName}" परिवारको चुलै निम्तो कार्ड तयार भयो!`;
+            statusEl.textContent = `"${rawName}" परिवारको चुलैनिम्तो कार्ड तयार भयो!`;
             statusEl.classList.remove("hidden");
             launchConfetti();
           },
