@@ -791,16 +791,177 @@ a.bg-crimson {
   background: rgba(255, 253, 248, 0.92);
 }
 
-/* Location page: compact map card, centred with the dates instead of filling the page */
-#sec-party .section-frame { justify-content: flex-start; }
-#sec-party .section-frame > :first-child { margin-top: auto; }
-#sec-party .section-frame > :last-child { margin-bottom: auto; }
-#sec-party .section-frame > div:has(#feast-venue-map) { flex: 0 0 auto; }
-#sec-party div:has(> #feast-venue-map) {
-  flex: 0 0 auto;
-  min-height: 0;
-  height: clamp(130px, 24vh, 200px);
-  height: clamp(130px, 24dvh, 200px);
+/* ============================================================================
+   PROGRAMME PAGE — date, time and place
+   ============================================================================ */
+#sec-party .section-frame {
+  flex: 1 0 auto; /* on short phones the page scrolls instead of squeezing */
+  justify-content: center;
+  gap: 16px;
+  background: rgba(255, 252, 246, 0.93);
+  padding: 22px 16px;
+}
+
+.event-card,
+.event-thread {
+  width: 100%;
+  margin: 0;
+  color: var(--charcoal);
+  font-family: 'Noto Serif Devanagari', serif;
+}
+
+/* Lacquered date tile, shared by both layouts */
+.event-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 104px;
+  padding: 12px 6px 10px;
+  text-align: center;
+  color: #F6DC8D;
+  background: linear-gradient(170deg, #A31616 0%, #7A0505 55%, #560202 100%);
+  border-radius: 52px 52px 12px 12px; /* arched like the temple door */
+  box-shadow:
+    inset 0 0 0 3px #7A0505,
+    inset 0 0 0 4px rgba(246, 220, 141, 0.75),
+    0 8px 18px rgba(86, 2, 2, 0.28);
+}
+.event-tile-month { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.event-tile-num {
+  font-family: 'Martel', 'Noto Serif Devanagari', serif;
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+  margin: 2px 0 7px; /* room for the tail of ६ above the year */
+  color: #FFF3CC;
+}
+.event-tile-year { font-size: 13px; font-weight: 600; line-height: 1.3; }
+
+/* One event: weekday | date | time */
+.event-date {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.event-side {
+  padding: 10px 0;
+  border-top: 1px solid rgba(197, 155, 39, 0.7);
+  border-bottom: 1px solid rgba(197, 155, 39, 0.7);
+}
+.event-side p { margin: 0; }
+.event-side-main { font-size: 16px; font-weight: 700; line-height: 1.45; color: var(--crimson); }
+.event-side-sub { font-size: 11.5px; font-weight: 500; line-height: 1.5; }
+
+.event-venue { margin: 16px 0 14px; text-align: center; }
+.event-venue p { margin: 0; }
+.event-venue-name {
+  margin: 0;
+  font-family: 'Martel', 'Noto Serif Devanagari', serif;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--crimson);
+}
+.event-venue-address { font-size: 14px; font-weight: 600; line-height: 1.5; }
+.event-venue-sub { margin: 0; font-size: 12px; line-height: 1.5; color: #7A5C24; }
+
+/* Two events joined by a gold thread */
+.event-thread {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.event-thread::before {
+  content: "";
+  position: absolute;
+  left: 43px;
+  top: 40px;
+  bottom: 40px;
+  width: 2px;
+  background: var(--gold);
+}
+.event-row { position: relative; display: flex; align-items: center; gap: 14px; }
+.event-row .event-tile { width: 88px; padding: 10px 6px 8px; border-radius: 44px 44px 10px 10px; }
+.event-row .event-tile-num { font-size: 42px; }
+.event-row .event-tile-month { font-size: 13px; }
+.event-row .event-tile-year { font-size: 12px; }
+.event-info { min-width: 0; flex: 1; }
+.event-info p { margin: 0; }
+.event-name {
+  margin: 0;
+  font-family: 'Martel', 'Noto Serif Devanagari', serif;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--crimson);
+}
+.event-when { font-size: 12px; font-weight: 500; line-height: 1.5; }
+.event-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 3px !important;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.event-line.hidden { display: none; }
+.event-line svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 2px; color: #A47C14; }
+.event-map-title { margin: 0 0 6px; font-size: 12px; font-weight: 600; text-align: center; color: #7A5C24; }
+
+.event-map {
+  position: relative;
+  height: clamp(120px, 21vh, 180px);
+  height: clamp(120px, 21dvh, 180px);
+  overflow: hidden;
+  border: 1px solid rgba(197, 155, 39, 0.75);
+  border-radius: 12px;
+  background: #F4ECE0;
+}
+.event-actions { display: flex; gap: 8px; margin-top: 12px; }
+.event-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 3px 16px 0; /* Devanagari sits high in its line box */
+  border: 1px solid var(--gold);
+  border-radius: 9999px;
+  background: var(--ivory-light);
+  color: var(--crimson);
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.event-btn-primary {
+  flex: 1;
+  color: var(--ivory-light);
+  background: linear-gradient(180deg, #A31616 0%, #860606 55%, #6E0303 100%);
+}
+.event-btn svg { width: 17px; height: 17px; color: #F6DC8D; }
+.event-btn:active { transform: scale(0.97); }
+.event-btn:focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
+
+#sec-party h2 { text-wrap: balance; }
+@media (max-width: 380px) {
+  #sec-party h2.font-newari-title { font-size: 23px; }
+}
+@media (max-height: 680px) {
+  #sec-party .section-frame { gap: 10px; padding: 16px 16px 14px; }
+  .event-thread { gap: 10px; }
+  .event-venue { margin: 10px 0 8px; }
+  .event-map { height: 124px; }
+  .event-actions { margin-top: 8px; }
 }
 
 /* Phones without dvh support: keep modal images inside the screen */

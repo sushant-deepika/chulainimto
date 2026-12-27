@@ -294,13 +294,68 @@
             </div>
 
             <div class="font-devanagari pb-1 text-[11.5px] font-medium text-goldBright/85">
-              निमन्त्रणा कार्डका लागि तल सार्नुहोस् ↓
+              मिति र स्थानका लागि तल सार्नुहोस् ↓
             </div>
           </div>
         </section>
 
-        <!-- PAGE 3: DOWNLOAD INVITATION + ADD TO CALENDAR -->
-        <section id="sec-download" class="snap-section bg-theme-embossed" data-section="2" aria-label="निमन्त्रणा कार्ड डाउनलोड र पात्रो">
+        <!-- PAGE 3: PROGRAMME — DATE, TIME, VENUE AND MAP -->
+        <section id="sec-party" class="snap-section bg-theme-jhumka" data-section="2" aria-label="विवाह भोज मिति र स्थान">
+          <div class="section-frame items-center text-center">
+            <div class="shrink-0 reveal-up">
+              <p id="fday-badge" class="font-devanagari kicker text-gold"></p>
+              <h2 class="font-newari-title mt-1 text-xl leading-tight text-crimson">विवाह भोज मिति र स्थान</h2>
+              <div class="ornament-divider" aria-hidden="true"></div>
+            </div>
+
+            <article class="event-card reveal-up reveal-delay-1">
+              <div class="event-date">
+                <div class="event-side">
+                  <p id="fday-day" class="event-side-main"></p>
+                  <p id="fday-greg" class="event-side-sub"></p>
+                </div>
+                <div class="event-tile">
+                  <span id="fday-month" class="event-tile-month"></span>
+                  <strong id="fday-num" class="event-tile-num"></strong>
+                  <span id="fday-year" class="event-tile-year"></span>
+                </div>
+                <div class="event-side">
+                  <p id="fday-time" class="event-side-main"></p>
+                </div>
+              </div>
+              <div class="event-venue">
+                <h3 id="feast-venue-name" class="event-venue-name"></h3>
+                <p id="feast-venue-address" class="event-venue-address"></p>
+                <p id="feast-venue-landmarks" class="event-venue-sub"></p>
+                <p id="feast-venue-sub" class="event-venue-sub"></p>
+              </div>
+              <div class="event-map">
+                <div id="feast-venue-map" class="h-full w-full"></div>
+                <div id="feast-venue-map-fallback" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-[#F4ECE0] p-4 text-center">
+                  <svg viewBox="0 0 260 130" class="h-28 w-full" fill="none">
+                    <path d="M10 95 Q85 75 130 62 T250 38" stroke="#C59B27" stroke-width="3" stroke-dasharray="5 4" />
+                    <path d="M40 20 Q110 55 130 62 T215 110" stroke="#8B0000" stroke-opacity="0.3" stroke-width="2" />
+                    <circle cx="130" cy="58" r="24" fill="#8B0000" fill-opacity="0.1" stroke="#C59B27" stroke-width="1" />
+                    <path d="M130 16 C113 16 101 28 101 44 C101 62 130 88 130 88 C130 88 159 62 159 44 C159 28 147 16 130 16 Z" fill="#8B0000" stroke="#D4AF37" stroke-width="2.2" />
+                    <circle cx="130" cy="44" r="20" fill="#FFFDF8" stroke="#D4AF37" stroke-width="1.5" />
+                    <image href="assets/sdlogo.png" x="112" y="26" width="36" height="36" preserveAspectRatio="xMidYMid meet" />
+                  </svg>
+                  <p id="feast-map-fallback-label" class="font-devanagari text-xs font-semibold text-crimson">म्याजेस्टिक ग्र्याण्ड • ६ माघ</p>
+                </div>
+              </div>
+              <div class="event-actions">
+                <a id="feast-venue-maps-link" href="#" target="_blank" rel="noopener noreferrer" class="event-btn event-btn-primary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-6.2 7-11.5A7 7 0 005 9.500C5 14.800 12 21 12 21z" /><circle cx="12" cy="9.500" r="2.400" /></svg>
+                  <span>नक्सामा हेर्नुहोस्</span>
+                </a>
+                <button id="copy-feast-address-btn" type="button" class="event-btn">ठेगाना कपी</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- PAGE 4: DOWNLOAD INVITATION + ADD TO CALENDAR -->
+        <section id="sec-download" class="snap-section bg-theme-embossed" data-section="3" aria-label="निमन्त्रणा कार्ड डाउनलोड र पात्रो">
           <div class="section-frame items-center text-center">
             <div class="pt-0.5 reveal-up">
               <p class="kicker text-gold">सपरिवार निमन्त्रणा</p>
@@ -358,8 +413,8 @@
           </div>
         </section>
 
-        <!-- PAGE 4: SHARE A MEMORY & MESSAGE (AIRY TABBED COMPOSER + FULL GALLERY) -->
-        <section id="sec-memory" class="snap-section bg-theme-diya" data-section="3" aria-label="अविस्मरणीय सम्झना">
+        <!-- PAGE 5: SHARE A MEMORY & MESSAGE (AIRY TABBED COMPOSER + FULL GALLERY) -->
+        <section id="sec-memory" class="snap-section bg-theme-diya" data-section="4" aria-label="अविस्मरणीय सम्झना">
           <div class="section-frame-dark">
             <div class="shrink-0 pt-0.5 text-center reveal-up">
               <p class="kicker text-goldBright">शुभकामना र सम्झना</p>
@@ -500,80 +555,6 @@
                 class="font-devanagari shrink-0 rounded-full border border-goldBright/75 bg-black/45 py-2 text-[12px] font-semibold text-goldBright backdrop-blur-sm transition hover:bg-crimson hover:text-ivoryLight"
               >
                 + अर्को फोटो वा शुभकामना थप्नुहोस्
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- PAGE 5: PARTY DATE (6 MAGH) + PARTY PALACE LOCATION MAP (UNIFIED CARD) -->
-        <section id="sec-party" class="snap-section bg-theme-jhumka" data-section="4" aria-label="विवाह भोज मिति र स्थान">
-          <div class="section-frame items-center text-center gap-2.5">
-            <div class="shrink-0 reveal-up">
-              <p id="fday-badge" class="font-devanagari kicker text-gold">शुभ विवाह प्रीति भोज</p>
-              <h2 class="font-newari-title mt-1 text-xl leading-tight text-crimson">विवाह भोज मिति र स्थान</h2>
-              <div class="ornament-divider" aria-hidden="true"></div>
-            </div>
-
-            <!-- Unified Party Date + Taller Map + Venue Folio Card -->
-            <div class="reveal-up reveal-delay-1 flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-2xl border border-gold/80 bg-ivoryLight/95 shadow-lg ring-1 ring-inset ring-crimson/15">
-              <!-- Top Date & Time Ribbon (Directly Joined Above Map) -->
-              <div class="shrink-0 flex items-center justify-between gap-2 border-b border-gold/50 bg-gradient-to-r from-crimson/[0.06] via-ivoryLight to-gold/[0.08] px-3.5 py-2.5">
-                <div class="text-left">
-                  <p id="fday-bs-np" class="font-newari-title text-[20px] leading-none text-crimson"></p>
-                  <p id="fday-day" class="font-devanagari mt-1 text-[11px] font-semibold text-charcoal/80"></p>
-                </div>
-                <span class="h-7 w-[1px] shrink-0 bg-gradient-to-b from-transparent via-gold/75 to-transparent"></span>
-                <div class="text-right">
-                  <p id="fday-greg" class="font-devanagari text-[15px] font-bold leading-none text-charcoal"></p>
-                  <p id="fday-time" class="font-devanagari mt-1 inline-block rounded-full border border-gold/55 bg-ivory px-2 py-0.5 text-[10.5px] font-bold text-crimson"></p>
-                </div>
-              </div>
-
-              <!-- Seamless Interactive Party Palace Map -->
-              <div class="relative min-h-[190px] w-full flex-1 overflow-hidden border-b border-gold/45 bg-[#F4ECE0]">
-                <div id="feast-venue-map" class="h-full w-full"></div>
-                <div id="feast-venue-map-fallback" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-[#F4ECE0] p-4 text-center">
-                  <svg viewBox="0 0 260 130" class="h-28 w-full" fill="none">
-                    <path d="M10 95 Q85 75 130 62 T250 38" stroke="#C59B27" stroke-width="3" stroke-dasharray="5 4" />
-                    <path d="M40 20 Q110 55 130 62 T215 110" stroke="#8B0000" stroke-opacity="0.3" stroke-width="2" />
-                    <circle cx="130" cy="58" r="24" fill="#8B0000" fill-opacity="0.1" stroke="#C59B27" stroke-width="1" />
-                    <path d="M130 16 C113 16 101 28 101 44 C101 62 130 88 130 88 C130 88 159 62 159 44 C159 28 147 16 130 16 Z" fill="#8B0000" stroke="#D4AF37" stroke-width="2.2" />
-                    <circle cx="130" cy="44" r="20" fill="#FFFDF8" stroke="#D4AF37" stroke-width="1.5" />
-                    <image href="assets/sdlogo.png" x="112" y="26" width="36" height="36" preserveAspectRatio="xMidYMid meet" />
-                  </svg>
-                  <p class="font-devanagari text-xs font-semibold text-crimson">म्याजेस्टिक ग्र्याण्ड • ६ माघ</p>
-                </div>
-              </div>
-
-              <!-- Integrated Venue Details Footer -->
-              <div class="shrink-0 bg-gradient-to-b from-ivoryLight to-ivory px-3.5 py-2.5 text-center">
-                <h3 id="feast-venue-name" class="font-newari-title text-[19px] leading-tight text-crimson"></h3>
-                <p id="feast-venue-sub" class="font-devanagari text-[11.5px] font-semibold text-gold"></p>
-                <p id="feast-venue-address" class="font-devanagari mt-0.5 text-[12px] font-medium leading-snug text-charcoal"></p>
-                <p id="feast-venue-landmarks" class="font-devanagari mt-0.5 text-[10.5px] text-charcoal/75"></p>
-              </div>
-            </div>
-
-            <div class="shrink-0 reveal-up reveal-delay-2 flex flex-wrap items-center justify-center gap-2 pt-0.5">
-              <a
-                id="feast-venue-maps-link"
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 rounded-full border border-goldBright bg-crimson px-5 py-2 font-devanagari text-[12px] font-semibold text-ivoryLight shadow-lg transition hover:bg-crimsonBright active:scale-95"
-              >
-                <svg class="h-4 w-4 text-goldBright" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                <span>नक्सामा हेर्नुहोस्</span>
-              </a>
-              <button
-                id="copy-feast-address-btn"
-                type="button"
-                class="font-devanagari inline-flex items-center gap-1 rounded-full border border-gold bg-ivoryLight px-4 py-2 text-[12px] font-semibold text-crimson shadow-sm transition hover:bg-gold/15 active:scale-95"
-              >
-                <span>ठेगाना कपी</span>
               </button>
             </div>
           </div>

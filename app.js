@@ -71,10 +71,14 @@
     $("bride-grandparents").classList.toggle("hidden", !cfg.families.bride.grandparents);
     $("bride-parents").textContent = familyLine(cfg.families.bride);
 
-    // Page 5: Party Date & Venue Location
+    // Page 3: Party Date & Venue Location
     const f = cfg.feastDay;
     $("fday-badge").textContent = f.badge;
-    $("fday-bs-np").textContent = f.bikramSambat;
+    // "६ माघ २०८३" -> day, month and year on the date tile
+    const setDateTile = (numEl, monthEl, yearEl, text) => {
+      [numEl.textContent, monthEl.textContent, yearEl.textContent] = text.split(" ");
+    };
+    setDateTile($("fday-num"), $("fday-month"), $("fday-year"), f.bikramSambat);
     $("fday-day").textContent = f.dayOfWeek;
     $("fday-greg").textContent = f.gregorianDate;
     $("fday-time").textContent = f.time;
@@ -85,12 +89,13 @@
     $("feast-venue-landmarks").textContent = cfg.feastVenue.landmarks || "";
     $("feast-venue-landmarks").classList.toggle("hidden", !cfg.feastVenue.landmarks);
     $("feast-venue-maps-link").href = cfg.feastVenue.googleMapsUrl;
+    $("feast-map-fallback-label").textContent = `${cfg.feastVenue.name} • ${f.bikramSambat}`;
 
     // Page 2: Countdown Quote
     $("quote-sanskrit").textContent = cfg.countdown.sanskritQuote;
     $("quote-translation").textContent = `"${cfg.countdown.translation}"`;
 
-    // Page 4: Memory Wall
+    // Page 5: Memory Wall
     $("memory-heading").textContent = cfg.memoryWall.heading;
     $("memory-subtitle").textContent = cfg.memoryWall.subtitle;
 
@@ -396,7 +401,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 5. PARTY PALACE LOCATION MAP (PAGE 5)
+  // 5. PARTY PALACE LOCATION MAP (PAGE 3)
   // --------------------------------------------------------------------------
   function initFeastVenueMap() {
     const mapEl = $("feast-venue-map");
@@ -485,7 +490,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 6. ADD TO CALENDAR (.ICS DOWNLOAD ON PAGE 3)
+  // 6. ADD TO CALENDAR (.ICS DOWNLOAD ON PAGE 4)
   // --------------------------------------------------------------------------
   function initCalendarDownload() {
     const btn = $("add-calendar-btn");
@@ -610,7 +615,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 9. SHARE A MEMORY & MESSAGE WALL (PAGE 4 — GOOGLE DRIVE SYNC)
+  // 9. SHARE A MEMORY & MESSAGE WALL (PAGE 5 — GOOGLE DRIVE SYNC)
   // --------------------------------------------------------------------------
   const MEMORY_STORAGE_KEY = "newari_wedding_memories_v1";
 
@@ -997,7 +1002,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 10. PERSONALIZED JPEG INVITATION GENERATOR & MOBILE SAVE MODAL (PAGE 3)
+  // 10. PERSONALIZED JPEG INVITATION GENERATOR & MOBILE SAVE MODAL (PAGE 4)
   // --------------------------------------------------------------------------
   function initPersonalizedDownload() {
     const canvas = $("invite-card-canvas");
@@ -1014,43 +1019,6 @@
     };
     portraitImg.src = cfg.couple.portraitImage;
 
-    const bgEmbossedImg = new Image();
-    let bgLoaded = false;
-    bgEmbossedImg.onload = () => {
-      bgLoaded = true;
-      drawCard(input.value);
-    };
-    bgEmbossedImg.src = "assets/bg-embossed.jpg";
-
-    function drawCornerFlourish(x, y, sx, sy) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(sx, sy);
-      ctx.strokeStyle = "#C59B27";
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.moveTo(0, 78);
-      ctx.lineTo(0, 14);
-      ctx.quadraticCurveTo(0, 0, 14, 0);
-      ctx.lineTo(78, 0);
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(139, 0, 0, 0.48)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(16, 58);
-      ctx.lineTo(16, 20);
-      ctx.quadraticCurveTo(16, 16, 20, 16);
-      ctx.lineTo(58, 16);
-      ctx.stroke();
-
-      ctx.fillStyle = "#C59B27";
-      ctx.beginPath();
-      ctx.arc(16, 16, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
     function drawHairlineDivider(centerX, y, halfWidth) {
       const grad = ctx.createLinearGradient(centerX - halfWidth, y, centerX + halfWidth, y);
       grad.addColorStop(0, "rgba(197, 155, 39, 0)");
@@ -1064,312 +1032,271 @@
       ctx.stroke();
     }
 
+    // Draws centred text, stepping the size down until it fits the given width.
+    function fitText(text, x, y, maxWidth, size, font) {
+      let px = size;
+      const [weight, family] = font;
+      do {
+        ctx.font = `${weight} ${px}px ${family}`;
+        px -= 2;
+      } while (ctx.measureText(text).width > maxWidth && px >= size * 0.55);
+      ctx.fillText(text, x, y, maxWidth);
+    }
+
+    function archPath(cx, top, w, h) {
+      const r = w / 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - r, top + h);
+      ctx.lineTo(cx - r, top + r);
+      ctx.arc(cx, top + r, r, Math.PI, 0, false);
+      ctx.lineTo(cx + r, top + h);
+    }
+
+    // Ivory lower panel whose top edge rises to a temple-arch point in the middle.
+    function panelPath(W, inset) {
+      const L = 62 + inset, R = W - 62 - inset, B = 1450 - inset;
+      const side = 846 + inset, peak = 742 + inset * 1.3;
+      ctx.beginPath();
+      ctx.moveTo(L, side);
+      ctx.bezierCurveTo(L + 230, side, W / 2 - 130, side - 26, W / 2, peak);
+      ctx.bezierCurveTo(W / 2 + 130, side - 26, R - 230, side, R, side);
+      ctx.lineTo(R, B - 24);
+      ctx.quadraticCurveTo(R, B, R - 24, B);
+      ctx.lineTo(L + 24, B);
+      ctx.quadraticCurveTo(L, B, L, B - 24);
+      ctx.closePath();
+    }
+
+    function drawPetalRing(cx, cy, count, inner, outer, halfWidth) {
+      for (let k = 0; k < count; k += 1) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((k * Math.PI * 2) / count);
+        ctx.beginPath();
+        ctx.moveTo(0, -inner);
+        ctx.quadraticCurveTo(-halfWidth, -(inner + outer) / 2, 0, -outer);
+        ctx.quadraticCurveTo(halfWidth, -(inner + outer) / 2, 0, -inner);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawLine(x1, y1, x2, y2) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
     function drawCard(rawRecipient) {
       const W = canvas.width;  // 1080
       const H = canvas.height; // 1512
+      const mid = W / 2;
       const dc = cfg.downloadCard;
+      const f = cfg.feastDay;
+      const v = cfg.feastVenue;
       const typedName = (rawRecipient || "").trim();
       const suffix = dc.recipientSuffix || "";
       const recipient = !typedName
-        ? dc.defaultRecipient || "आदरणीय अतिथि सपरिवार"
+        ? dc.defaultRecipient || "आदरणीय अतिथि तथा परिवारजन"
         : suffix && !typedName.includes("परिवार")
           ? `${typedName} ${suffix}`
           : typedName;
 
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-      bgGrad.addColorStop(0, "#FFFDF9");
-      bgGrad.addColorStop(0.5, "#FAF6F0");
-      bgGrad.addColorStop(1, "#F3E9D8");
-      ctx.fillStyle = bgGrad;
+      const CRIMSON = "#8B0000";
+      const GOLD = "#C59B27";
+      const FOIL = "#E9C66B";
+      const INK = "#2B1818";
+      const BROWN = "#74551C";
+      const TITLE = "'Martel', 'Noto Serif Devanagari', serif";
+      const NAMES = "'Laila', 'Noto Serif Devanagari', serif";
+      const BODY = "'Noto Serif Devanagari', serif";
+
+      ctx.textAlign = "center";
+
+      // Crimson ground with a gold lotus mandala behind the photo
+      const ground = ctx.createRadialGradient(mid, 500, 80, mid, 640, 1050);
+      ground.addColorStop(0, "#9C1212");
+      ground.addColorStop(0.55, "#6F0606");
+      ground.addColorStop(1, "#430202");
+      ctx.fillStyle = ground;
       ctx.fillRect(0, 0, W, H);
 
-      if (bgLoaded) {
-        const bgAspect = bgEmbossedImg.width / bgEmbossedImg.height;
-        const cAspect = W / H;
-        let bw, bh, bx, by;
-        if (bgAspect > cAspect) {
-          bh = H;
-          bw = H * bgAspect;
-          bx = -(bw - W) / 2;
-          by = 0;
-        } else {
-          bw = W;
-          bh = W / bgAspect;
-          bx = 0;
-          by = -(bh - H) / 2;
-        }
-        ctx.drawImage(bgEmbossedImg, bx, by, bw, bh);
-      }
-
-      // Elevated Vellum Inner Plaque
       ctx.save();
-      ctx.shadowColor = "rgba(43, 24, 24, 0.22)";
-      ctx.shadowBlur = 32;
-      ctx.shadowOffsetY = 10;
-      ctx.fillStyle = "rgba(255, 252, 246, 0.92)";
+      // Keep the mandala inside the border and clear of the heading
       ctx.beginPath();
-      ctx.roundRect(84, 72, W - 168, H - 144, 28);
-      ctx.fill();
-      ctx.restore();
-
-      ctx.strokeStyle = "#C59B27";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(84, 72, W - 168, H - 144, 28);
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(139, 0, 0, 0.28)";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.roundRect(98, 86, W - 196, H - 172, 22);
-      ctx.stroke();
-
-      drawCornerFlourish(112, 100, 1, 1);
-      drawCornerFlourish(W - 112, 100, -1, 1);
-      drawCornerFlourish(112, H - 100, 1, -1);
-      drawCornerFlourish(W - 112, H - 100, -1, -1);
-
-      // Top Auspicious Header
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#C59B27";
-      ctx.font = "600 26px 'Noto Serif Devanagari', Georgia, serif";
-      ctx.fillText(cfg.couple.auspiciousHeader, W / 2, 146);
-
-      ctx.fillStyle = "#8B0000";
-      ctx.font = "800 42px 'Martel', 'Noto Serif Devanagari', serif";
-      ctx.fillText(cfg.couple.ceremonyTitleDevanagari, W / 2, 198);
-
-      // Torana Crown & Double-Matted Couple Portrait Arch
-      ctx.save();
-      ctx.strokeStyle = "#C59B27";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(W / 2 - 145, 246);
-      ctx.quadraticCurveTo(W / 2 - 55, 218, W / 2, 212);
-      ctx.quadraticCurveTo(W / 2 + 55, 218, W / 2 + 145, 246);
-      ctx.stroke();
-      ctx.fillStyle = "#8B0000";
-      ctx.strokeStyle = "#D4AF37";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(W / 2, 218, 10, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-
-      const archW = 330;
-      const archH = 395;
-      const archX = (W - archW) / 2;
-      const archY = 236;
-      const radius = archW / 2;
-
-      ctx.save();
-      ctx.shadowColor = "rgba(139, 0, 0, 0.24)";
-      ctx.shadowBlur = 24;
-      ctx.shadowOffsetY = 8;
-      ctx.beginPath();
-      ctx.moveTo(archX, archY + archH);
-      ctx.lineTo(archX, archY + radius);
-      ctx.arc(archX + radius, archY + radius, radius, Math.PI, 0, false);
-      ctx.lineTo(archX + archW, archY + archH);
-      ctx.closePath();
-      ctx.fillStyle = "#FFFDF9";
-      ctx.fill();
-      ctx.restore();
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(archX, archY + archH);
-      ctx.lineTo(archX, archY + radius);
-      ctx.arc(archX + radius, archY + radius, radius, Math.PI, 0, false);
-      ctx.lineTo(archX + archW, archY + archH);
-      ctx.closePath();
+      ctx.rect(38, 204, W - 76, H - 242);
       ctx.clip();
-
-      if (portraitLoaded) {
-        const imgAspect = portraitImg.width / portraitImg.height;
-        const boxAspect = archW / archH;
-        let dw, dh, dx, dy;
-        if (imgAspect > boxAspect) {
-          dh = archH;
-          dw = archH * imgAspect;
-          dx = archX - (dw - archW) / 2;
-          dy = archY;
-        } else {
-          dw = archW;
-          dh = archW / imgAspect;
-          dx = archX;
-          dy = archY;
-        }
-        ctx.drawImage(portraitImg, dx, dy, dw, dh);
-      }
-      ctx.restore();
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(archX, archY + archH);
-      ctx.lineTo(archX, archY + radius);
-      ctx.arc(archX + radius, archY + radius, radius, Math.PI, 0, false);
-      ctx.lineTo(archX + archW, archY + archH);
-      ctx.closePath();
-      ctx.strokeStyle = "#C59B27";
-      ctx.lineWidth = 5;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(archX - 8, archY + archH + 6);
-      ctx.lineTo(archX - 8, archY + radius);
-      ctx.arc(archX + radius, archY + radius, radius + 8, Math.PI, 0, false);
-      ctx.lineTo(archX + archW + 8, archY + archH + 6);
-      ctx.closePath();
-      ctx.strokeStyle = "rgba(139, 0, 0, 0.35)";
+      ctx.strokeStyle = "rgba(233, 198, 107, 0.34)";
       ctx.lineWidth = 2;
-      ctx.stroke();
+      drawPetalRing(mid, 520, 28, 300, 420, 46);
+      ctx.strokeStyle = "rgba(233, 198, 107, 0.2)";
+      drawPetalRing(mid, 520, 28, 420, 560, 62);
       ctx.restore();
 
-      // Metallic Crimson Couple Names + Monogram
-      const nameGrad = ctx.createLinearGradient(240, 660, 840, 725);
-      nameGrad.addColorStop(0, "#5C0000");
+      // Double gold border
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(26, 26, W - 52, H - 52);
+      ctx.strokeStyle = "rgba(233, 198, 107, 0.6)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(38, 38, W - 76, H - 76);
+
+      // Heading
+      ctx.fillStyle = FOIL;
+      fitText(cfg.couple.auspiciousHeader, mid, 100, 600, 27, ["600", BODY]);
+      ctx.fillStyle = "#FFF3CC";
+      fitText(cfg.couple.ceremonyTitleDevanagari, mid, 168, W - 200, 52, ["800", TITLE]);
+
+      // Couple photo in a gold arch
+      const archW = 540;
+      const archTop = 216;
+      const archH = 640;
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+      ctx.shadowBlur = 36;
+      ctx.shadowOffsetY = 10;
+      archPath(mid, archTop, archW, archH);
+      ctx.fillStyle = "#F3E9D8";
+      ctx.fill();
+      ctx.restore();
+      if (portraitLoaded) {
+        ctx.save();
+        archPath(mid, archTop, archW, archH);
+        ctx.clip();
+        const scale = Math.max(archW / portraitImg.width, archH / portraitImg.height);
+        const dw = portraitImg.width * scale;
+        ctx.drawImage(portraitImg, mid - dw / 2, archTop, dw, portraitImg.height * scale);
+        ctx.restore();
+      }
+      ctx.strokeStyle = FOIL;
+      ctx.lineWidth = 7;
+      archPath(mid, archTop, archW, archH);
+      ctx.stroke();
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 2;
+      archPath(mid, archTop - 14, archW + 28, archH);
+      ctx.stroke();
+
+      // Ivory panel
+      ctx.save();
+      ctx.shadowColor = "rgba(30, 0, 0, 0.45)";
+      ctx.shadowBlur = 26;
+      ctx.shadowOffsetY = -4;
+      panelPath(W, 0);
+      ctx.fillStyle = "#FFFBF2";
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 4;
+      panelPath(W, 0);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(139, 0, 0, 0.4)";
+      ctx.lineWidth = 1.5;
+      panelPath(W, 12);
+      ctx.stroke();
+
+      // Lotus on the point of the panel
+      ctx.fillStyle = GOLD;
+      [-0.95, -0.5, 0, 0.5, 0.95].forEach((angle) => {
+        ctx.save();
+        ctx.translate(mid, 812);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(-9, -16, 0, -32);
+        ctx.quadraticCurveTo(9, -16, 0, 0);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Names
+      const nameGrad = ctx.createLinearGradient(240, 840, 840, 910);
+      nameGrad.addColorStop(0, "#6D0000");
       nameGrad.addColorStop(0.5, "#A61717");
       nameGrad.addColorStop(1, "#6D0000");
       ctx.fillStyle = nameGrad;
-      ctx.font = "700 76px 'Laila', 'Noto Serif Devanagari', serif";
-      ctx.fillText(`${cfg.couple.groomFirstName}  र  ${cfg.couple.brideFirstName}`, W / 2, 718);
+      fitText(`${cfg.couple.groomFirstName}  र  ${cfg.couple.brideFirstName}`, mid, 918, W - 260, 80, ["700", NAMES]);
 
-      drawHairlineDivider(W / 2 - 140, 750, 95);
-      drawHairlineDivider(W / 2 + 140, 750, 95);
-      ctx.fillStyle = "#C59B27";
-      ctx.font = "700 26px 'Laila', 'Noto Serif Devanagari', serif";
-      ctx.fillText(cfg.couple.monogram, W / 2, 760);
+      // Guest name on a gold rule, like a handwritten line
+      ctx.fillStyle = BROWN;
+      fitText(dc.headerLabel || "सादर निमन्त्रणा", mid, 974, 700, 25, ["600", BODY]);
+      ctx.fillStyle = INK;
+      fitText(recipient, mid, 1031, W - 260, 50, ["700", BODY]);
+      drawHairlineDivider(mid, 1054, 380);
 
-      // Personalized Recipient Plaque
-      const boxX = 128;
-      const boxY = 786;
-      const boxW = W - 256;
-      const boxH = 148;
+      const words = (text) => text.split("•")[0].trim();
 
-      ctx.save();
-      ctx.fillStyle = "rgba(139, 0, 0, 0.045)";
-      ctx.strokeStyle = "#C59B27";
-      ctx.lineWidth = 2.8;
-      ctx.beginPath();
-      ctx.roundRect(boxX, boxY, boxW, boxH, 20);
-      ctx.fill();
-      ctx.stroke();
+      if (cfg.jantiDay) {
+        // Two events side by side
+        const j = cfg.jantiDay;
+        const drawEvent = (cx, ev) => {
+          const colW = 410;
+          ctx.fillStyle = CRIMSON;
+          fitText(ev.label, cx, 1108, colW, 32, ["800", TITLE]);
+          ctx.fillStyle = INK;
+          fitText(ev.date, cx, 1168, colW, 48, ["800", TITLE]);
+          ctx.fillStyle = BROWN;
+          fitText(ev.day, cx, 1206, colW, 23, ["600", BODY]);
+          ctx.fillStyle = CRIMSON;
+          if (ev.time) fitText(ev.time, cx, 1248, colW, 28, ["700", BODY]);
+          ctx.fillStyle = INK;
+          if (ev.place) fitText(ev.place, cx, 1294, colW, 28, ["700", BODY]);
+          ctx.fillStyle = BROWN;
+          if (ev.sub) fitText(ev.sub, cx, 1328, colW, 23, ["500", BODY]);
+        };
+        const comma = (j.place || "").indexOf(",");
+        drawEvent(306, {
+          label: j.badge,
+          date: j.bikramSambat,
+          day: `${words(j.dayOfWeek)} • ${j.gregorianDate}`,
+          time: j.time,
+          place: comma > 0 ? j.place.slice(0, comma).trim() : j.place,
+          sub: comma > 0 ? j.place.slice(comma + 1).trim() : "",
+        });
+        drawEvent(W - 306, {
+          label: "प्रीति भोज",
+          date: f.bikramSambat,
+          day: `${words(f.dayOfWeek)} • ${f.gregorianDate}`,
+          time: f.time,
+          place: v.name,
+          sub: v.address,
+        });
+        ctx.strokeStyle = GOLD;
+        ctx.lineWidth = 2;
+        drawLine(mid, 1084, mid, 1326);
+      } else {
+        // One event: weekday | large date | time
+        const [dayNum, month, year] = f.bikramSambat.split(" ");
+        ctx.fillStyle = CRIMSON;
+        fitText(month, mid, 1100, 220, 32, ["700", BODY]);
+        fitText(dayNum, mid, 1190, 220, 98, ["800", TITLE]);
+        fitText(year, mid, 1248, 220, 30, ["700", BODY]);
 
-      ctx.strokeStyle = "rgba(139, 0, 0, 0.22)";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.roundRect(boxX + 8, boxY + 8, boxW - 16, boxH - 16, 14);
-      ctx.stroke();
-      ctx.restore();
+        const timeWords = f.time.split(" ");
+        const timeTail = timeWords.length > 2 ? timeWords.pop() : "";
+        ctx.strokeStyle = GOLD;
+        ctx.lineWidth = 2;
+        [[264, words(f.dayOfWeek), f.gregorianDate], [W - 264, timeWords.join(" "), timeTail]].forEach(([cx, top, sub]) => {
+          drawLine(cx - 140, 1118, cx + 140, 1118);
+          drawLine(cx - 140, 1218, cx + 140, 1218);
+          ctx.fillStyle = INK;
+          fitText(top, cx, sub ? 1164 : 1180, 280, 36, ["700", BODY]);
+          ctx.fillStyle = BROWN;
+          if (sub) fitText(sub, cx, 1200, 280, 25, ["600", BODY]);
+        });
 
-      ctx.fillStyle = "#C59B27";
-      ctx.font = "700 22px 'Noto Serif Devanagari', Arial, sans-serif";
-      ctx.fillText(dc.headerLabel || "सादर निमन्त्रणा", W / 2, boxY + 48);
+        ctx.fillStyle = CRIMSON;
+        fitText(v.name, mid, 1304, W - 260, 44, ["800", TITLE]);
+        ctx.fillStyle = INK;
+        fitText(v.address, mid, 1340, W - 260, 26, ["600", BODY]);
+      }
 
-      ctx.fillStyle = "#8B0000";
-      const recFontSize = recipient.length > 28 ? 36 : 46;
-      ctx.font = `700 ${recFontSize}px 'Noto Serif Devanagari', 'Cormorant Garamond', serif`;
-      ctx.fillText(recipient, W / 2, boxY + 108, boxW - 48);
-
-      // Centered Single Party Date & Party Palace Plaque
-      const f = cfg.feastDay;
-      const v = cfg.feastVenue;
-      const pX = 148;
-      const pY = 964;
-      const pW = W - 296;
-      const pH = 264;
-
-      ctx.save();
-      ctx.shadowColor = "rgba(43, 24, 24, 0.1)";
-      ctx.shadowBlur = 16;
-      ctx.shadowOffsetY = 6;
-      ctx.fillStyle = "#FFFDF9";
-      ctx.beginPath();
-      ctx.roundRect(pX, pY, pW, pH, 22);
-      ctx.fill();
-      ctx.restore();
-
-      ctx.strokeStyle = "#8B0000";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.roundRect(pX, pY, pW, pH, 22);
-      ctx.stroke();
-
-      ctx.fillStyle = "#8B0000";
-      ctx.beginPath();
-      ctx.roundRect(pX, pY, pW, 54, [22, 22, 0, 0]);
-      ctx.fill();
-
-      ctx.fillStyle = "#FFFDF9";
-      ctx.font = "700 24px 'Noto Serif Devanagari', sans-serif";
-      ctx.fillText(f.badge, W / 2, pY + 35);
-
-      ctx.fillStyle = "#2B1818";
-      ctx.font = "800 44px 'Martel', 'Noto Serif Devanagari', serif";
-      const dayNp = f.dayOfWeek.split("•")[0].trim();
-      ctx.fillText(`${f.bikramSambat}  •  ${dayNp}`, W / 2, pY + 116, pW - 40);
-
-      ctx.fillStyle = "#8B0000";
-      ctx.font = "600 24px 'Noto Serif Devanagari', sans-serif";
-      ctx.fillText(f.time, W / 2, pY + 162, pW - 40);
-
-      ctx.fillStyle = "#C59B27";
-      ctx.font = "800 30px 'Martel', 'Noto Serif Devanagari', serif";
-      ctx.fillText(v.name, W / 2, pY + 212);
-
-      ctx.fillStyle = "#543A3A";
-      ctx.font = "500 20px 'Noto Serif Devanagari', sans-serif";
-      ctx.fillText(v.address, W / 2, pY + 244);
-
-      // Stylish Sanskrit Wedding Blessing Quote & Family Footer
-      drawHairlineDivider(W / 2, 1252, 290);
-      ctx.save();
-      ctx.fillStyle = "#C59B27";
-      ctx.translate(W / 2, 1252);
-      ctx.rotate(Math.PI / 4);
-      ctx.fillRect(-5, -5, 10, 10);
-      ctx.restore();
-
-      const qX = 148;
-      const qY = 1270;
-      const qW = W - 296;
-      const qH = 82;
-      ctx.save();
-      ctx.fillStyle = "rgba(197, 155, 39, 0.085)";
-      ctx.strokeStyle = "rgba(197, 155, 39, 0.78)";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.roundRect(qX, qY, qW, qH, 16);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#8B0000";
-      [qX, qX + qW].forEach((dx) => {
-        ctx.save();
-        ctx.translate(dx, qY + qH / 2);
-        ctx.rotate(Math.PI / 4);
-        ctx.fillRect(-4.5, -4.5, 9, 9);
-        ctx.restore();
-      });
-      ctx.restore();
-
-      ctx.fillStyle = "#8B0000";
-      ctx.font = "700 27px 'Laila', 'Noto Serif Devanagari', serif";
-      ctx.fillText("॥ मङ्गलं भवतु • सखा सप्तपदा भव ॥", W / 2, qY + 38);
-
-      ctx.fillStyle = "#7A5C24";
-      ctx.font = "500 19px 'Noto Serif Devanagari', serif";
-      ctx.fillText(`“${cfg.countdown.translation}”`, W / 2, qY + 67, qW - 40);
-
-      ctx.fillStyle = "#2B1818";
-      ctx.font = "600 21px 'Noto Serif Devanagari', serif";
-      ctx.fillText(dc.attendanceLine || "तपाईंको गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं", W / 2, 1384, W - 160);
-
-      ctx.fillStyle = "#7A5C24";
-      ctx.font = "600 19px 'Noto Serif Devanagari', sans-serif";
-      ctx.fillText(cfg.downloadCard.footerNote, W / 2, 1418);
+      // Closing lines
+      ctx.fillStyle = INK;
+      fitText(dc.attendanceLine || "तपाईंको गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं", mid, 1386, W - 220, 24, ["600", BODY]);
+      ctx.fillStyle = BROWN;
+      fitText(dc.footerNote, mid, 1422, W - 220, 22, ["600", BODY]);
     }
 
     input.addEventListener("input", () => drawCard(input.value));
