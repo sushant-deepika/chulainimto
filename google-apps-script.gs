@@ -5,7 +5,7 @@
  * Setup Instructions (2 Minutes, 100% Free):
  * 1. Create a new Google Sheet (https://sheets.new) and rename the tab to "Memories".
  * 2. In Row 1, add these headers:
- *    Timestamp | ID | Author | MemoryWith | Caption | FileId | ImageUrl | Approved
+ *    Timestamp | ID | Author | MemoryWith | Caption | FileId | ImageUrl | Approved | Shared
  * 3. Go to Extensions -> Apps Script, delete any starter code, and paste this
  *    entire file. Save the project.
  * 4. Click Deploy -> New deployment -> Select type: "Web app".
@@ -20,6 +20,11 @@
  * It appears on the public wall only after you tick that box. Rows that existed
  * before this feature have an empty cell there and stay visible; type FALSE to hide one.
  *
+ * PHOTO PRIVACY: a photo stays private in Drive until its entry is approved. The next
+ * visit to the wall then shares it by link; unticking the box makes it private again.
+ * The script keeps track of this in column I ("Shared") — please do not edit that column.
+ * Keep the Drive folder itself on "Restricted", or every photo inside it stays viewable.
+ *
  * UPDATING AN EXISTING DEPLOYMENT (keeps the same URL): paste this file over the old
  * code, save, then Deploy -> Manage deployments -> pencil icon -> Version: "New version"
  * -> Deploy.
@@ -31,6 +36,10 @@
 var DRIVE_FOLDER_NAME = "Sushant-Deepika-Wedding-Memories";
 var DRIVE_FOLDER_ID = "1ulO5U_CmOK-8lRzmvNGFuKWso-n2UxVJ";
 var APPROVED_COL = 8; // Column H
+var SHARED_COL = 9; // Column I, managed by this script
+var MAX_IMAGE_BYTES = 6 * 1024 * 1024; // the site sends about 1-2 MB per photo
+var MAX_ENTRIES = 1000; // stops a flood of junk from filling the Drive; raise if needed
+var MAX_SHARING_CHANGES = 20; // per visit, so the wall never takes too long to load
 
 function getOrCreateFolder_() {
   if (DRIVE_FOLDER_ID) {
@@ -48,11 +57,31 @@ function getMemoriesSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName("Memories") || ss.getSheets()[0];
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["Timestamp", "ID", "Author", "MemoryWith", "Caption", "FileId", "ImageUrl", "Approved"]);
-  } else if (!sheet.getRange(1, APPROVED_COL).getValue()) {
-    sheet.getRange(1, APPROVED_COL).setValue("Approved");
+    sheet.appendRow(["Timestamp", "ID", "Author", "MemoryWith", "Caption", "FileId", "ImageUrl", "Approved", "Shared"]);
+  } else {
+    if (!sheet.getRange(1, APPROVED_COL).getValue()) sheet.getRange(1, APPROVED_COL).setValue("Approved");
+    if (!sheet.getRange(1, SHARED_COL).getValue()) sheet.getRange(1, SHARED_COL).setValue("Shared");
   }
   return sheet;
+}
+
+function json_(data) {
+  return ContentService
+    .createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function hasEntry_(sheet, id) {
+  return Boolean(id) &&
+    sheet.getRange("B:B").createTextFinder(id).matchEntireCell(true).findNext() !== null;
+}
+
+// Checks the real file contents, not just the type the sender claims.
+function looksLikeImage_(bytes, mimeType) {
+  var at = function (i) { return bytes[i] & 0xff; };
+  return mimeType === "image/png"
+    ? at(0) === 0x89 && at(1) === 0x50 && at(2) === 0x4e && at(3) === 0x47
+    : at(0) === 0xff && at(1) === 0xd8 && at(2) === 0xff;
 }
 
 // Trims guest text and stops Sheets from running it as a formula.
@@ -62,31 +91,40 @@ function cleanText_(value, maxLength) {
 }
 
 function doPost(e) {
+  var file = null;
   try {
     var payload = JSON.parse((e.postData && e.postData.contents) || "{}");
-    var dataUrl = payload.image || "";
+    var dataUrl = String(payload.image || "");
+    var caption = cleanText_(payload.caption, 1000);
+    var entryId = cleanText_(payload.id, 40);
     var fileId = "";
     var imageUrl = "";
 
+    if (!dataUrl && !caption) return json_({ ok: false, error: "Empty entry" });
+
+    // A retry after a lost reply: this entry is already saved.
+    var sheet = getMemoriesSheet_();
+    if (hasEntry_(sheet, entryId)) return json_({ ok: true, pending: true, id: payload.id });
+    if (sheet.getLastRow() > MAX_ENTRIES) return json_({ ok: false, error: "Memory wall is full" });
+
     if (dataUrl) {
-      var match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-      if (!match) {
-        return ContentService
-          .createTextOutput(JSON.stringify({ ok: false, error: "Invalid image payload" }))
-          .setMimeType(ContentService.MimeType.JSON);
-      }
+      if (dataUrl.length > MAX_IMAGE_BYTES * 1.4) return json_({ ok: false, error: "Image too large" });
+      var comma = dataUrl.indexOf(",");
+      var type = dataUrl.slice(0, comma).match(/^data:(image\/(?:jpeg|png));base64$/);
+      if (!type) return json_({ ok: false, error: "Invalid image payload" });
 
-      var mimeType = match[1];
-      var bytes = Utilities.base64Decode(match[2]);
-      var ext = mimeType.indexOf("png") !== -1 ? "png" : "jpg";
-      var safeAuthor = (payload.author || "Guest").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 24);
-      var fileName = "Memory_" + safeAuthor + "_" + (payload.id || Date.now()) + "." + ext;
+      var mimeType = type[1];
+      var bytes = Utilities.base64Decode(dataUrl.slice(comma + 1));
+      if (bytes.length > MAX_IMAGE_BYTES) return json_({ ok: false, error: "Image too large" });
+      if (!looksLikeImage_(bytes, mimeType)) return json_({ ok: false, error: "Invalid image payload" });
 
-      var folder = getOrCreateFolder_();
-      var blob = Utilities.newBlob(bytes, mimeType, fileName);
-      var file = folder.createFile(blob);
+      var ext = mimeType === "image/png" ? "png" : "jpg";
+      var safeName = function (value) { return String(value).replace(/[^a-zA-Z0-9_-]/g, "_"); };
+      var fileName = "Memory_" + safeName(payload.author || "Guest").slice(0, 24) +
+        "_" + safeName(entryId || Date.now()) + "." + ext;
 
-      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      // The photo stays private until its entry is approved (see doGet).
+      file = getOrCreateFolder_().createFile(Utilities.newBlob(bytes, mimeType, fileName));
       fileId = file.getId();
       imageUrl = "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w1000";
     }
@@ -95,36 +133,52 @@ function doPost(e) {
     var lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
-      var sheet = getMemoriesSheet_();
+      // Check again: the first attempt may have finished while this photo was uploading.
+      if (hasEntry_(sheet, entryId)) {
+        if (file) file.setTrashed(true);
+        return json_({ ok: true, pending: true, id: payload.id });
+      }
       sheet.appendRow([
         new Date(),
-        cleanText_(payload.id || Date.now(), 40),
+        entryId || String(Date.now()),
         cleanText_(payload.author, 80) || "शुभचिन्तक",
         cleanText_(payload.memoryWith, 40) || "दुवैजनासँग",
-        cleanText_(payload.caption, 1000),
+        caption,
         fileId,
         imageUrl,
-        false
+        false,
+        fileId ? false : ""
       ]);
+      file = null; // saved: a later error must not delete the photo
       sheet.getRange(sheet.getLastRow(), APPROVED_COL).insertCheckboxes();
       SpreadsheetApp.flush();
     } finally {
       lock.releaseLock();
     }
 
-    return ContentService
-      .createTextOutput(JSON.stringify({
-        ok: true,
-        pending: true,
-        id: payload.id,
-        fileId: fileId,
-        imageUrl: imageUrl
-      }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return json_({ ok: true, pending: true, id: payload.id, fileId: fileId, imageUrl: imageUrl });
   } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: false, error: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
+    // Do not leave behind a photo that has no row in the sheet.
+    if (file) {
+      try { file.setTrashed(true); } catch (_) {}
+    }
+    return json_({ ok: false, error: err.toString() });
+  }
+}
+
+// Makes a photo's Drive sharing match its approval, and records it in column I.
+function setPhotoShared_(sheet, rowNumber, fileId, shared) {
+  try {
+    var file = DriveApp.getFileById(fileId);
+    if (shared) {
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } else {
+      file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.EDIT);
+    }
+    sheet.getRange(rowNumber, SHARED_COL).setValue(shared);
+  } catch (err) {
+    // For example a photo deleted from Drive: the rest of the wall must still load.
+    console.warn("Sharing not updated for row " + rowNumber + ": " + err);
   }
 }
 
@@ -133,14 +187,23 @@ function doGet() {
     var sheet = getMemoriesSheet_();
     var rows = sheet.getDataRange().getValues();
     var memories = [];
+    var sharingChanges = 0;
 
     // Skip header row; return newest first (both photos and blessing notes)
-    for (var i = rows.length - 1; i >= 1 && memories.length < 30; i--) {
+    for (var i = rows.length - 1; i >= 1; i--) {
       var r = rows[i];
       if (!r[4] && !r[6]) continue;
       var approved = r[APPROVED_COL - 1];
       var isOldRow = approved === "" || approved === undefined;
-      if (approved !== true && !isOldRow) continue;
+      var isVisible = approved === true || isOldRow;
+      if (isVisible && memories.length >= 30) continue;
+
+      if (r[5] && r[SHARED_COL - 1] !== isVisible && sharingChanges < MAX_SHARING_CHANGES) {
+        setPhotoShared_(sheet, i + 1, r[5], isVisible);
+        sharingChanges++;
+      }
+      if (!isVisible) continue;
+
       memories.push({
         createdAt: r[0],
         id: r[1],
@@ -151,12 +214,8 @@ function doGet() {
       });
     }
 
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, memories: memories }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return json_({ ok: true, memories: memories });
   } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: false, error: err.toString(), memories: [] }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return json_({ ok: false, error: err.toString(), memories: [] });
   }
 }

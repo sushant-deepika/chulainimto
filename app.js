@@ -24,6 +24,23 @@
       .replace(/"/g, "&quot;");
   }
 
+  // Older phones (before iOS 16 / Chrome 99) have no roundRect, which the card needs.
+  if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+      const [tl, tr, br, bl] = Array.isArray(radii) ? radii : [radii, radii, radii, radii];
+      this.moveTo(x + tl, y);
+      this.lineTo(x + w - tr, y);
+      this.arcTo(x + w, y, x + w, y + tr, tr);
+      this.lineTo(x + w, y + h - br);
+      this.arcTo(x + w, y + h, x + w - br, y + h, br);
+      this.lineTo(x + bl, y + h);
+      this.arcTo(x, y + h, x, y + h - bl, bl);
+      this.lineTo(x, y + tl);
+      this.arcTo(x, y, x + tl, y, tl);
+      this.closePath();
+    };
+  }
+
   // --------------------------------------------------------------------------
   // 1. HYDRATE CONTENT FROM config.js
   // --------------------------------------------------------------------------
@@ -398,6 +415,9 @@
         center: [lat, lng],
         zoom: 15,
         zoomControl: false,
+        scrollWheelZoom: false,
+        // On touch screens a one-finger swipe must scroll the page, not the map.
+        dragging: !window.matchMedia("(pointer: coarse)").matches,
       });
       map.attributionControl.setPrefix(false);
 
@@ -475,6 +495,7 @@
       const stamp = fmt(new Date().toISOString());
       const f = cfg.feastDay;
       const v = cfg.feastVenue;
+      const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/[,;]/g, (c) => `\\${c}`);
 
       const ics = [
         "BEGIN:VCALENDAR",
@@ -485,9 +506,9 @@
         `DTSTAMP:${stamp}`,
         `DTSTART:${fmt(f.isoStart)}`,
         `DTEND:${fmt(f.isoEnd)}`,
-        `SUMMARY:शुभ विवाह प्रीति भोज — ${cfg.couple.groomFirstNameEn} & ${cfg.couple.brideFirstNameEn}`,
-        `LOCATION:${v.name}, ${v.address}`,
-        `DESCRIPTION:${cfg.couple.invitationVerse} Directions: ${v.googleMapsUrl}`,
+        `SUMMARY:शुभ विवाह प्रीति भोज — ${esc(`${cfg.couple.groomFirstNameEn} & ${cfg.couple.brideFirstNameEn}`)}`,
+        `LOCATION:${esc(`${v.name}, ${v.address}`)}`,
+        `DESCRIPTION:${esc(`${cfg.couple.invitationVerse} Directions: ${v.googleMapsUrl}`)}`,
         "END:VEVENT",
         "END:VCALENDAR",
       ].join("\r\n");
@@ -653,6 +674,10 @@
     const toastEl = $("memory-toast");
 
     let pendingImageDataUrl = "";
+    let photoJob = 0; // increases with each photo choice, so late results are ignored
+    let isPhotoLoading = false;
+    let isSending = false;
+    let failedEntry = null; // last entry that failed to send; its id is reused on retry
     let cloudMemories = [];
     const hasCloudSync = Boolean(cfg.memoryWall.uploadWebhookUrl && cfg.memoryWall.uploadWebhookUrl.startsWith("http"));
 
@@ -669,7 +694,16 @@
       panelGallery.classList.toggle("flex", !isShare);
     }
 
+    // No sending while a photo is still being prepared, or while already sending.
+    function updateFormLock() {
+      submitBtn.disabled = isPhotoLoading || isSending;
+      fileInput.disabled = isSending;
+    }
+
     function clearSelectedPhoto() {
+      photoJob += 1;
+      isPhotoLoading = false;
+      updateFormLock();
       pendingImageDataUrl = "";
       fileInput.value = "";
       thumb.src = "";
@@ -809,20 +843,32 @@
     fileInput.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      clearSelectedPhoto();
+      const job = photoJob;
+      isPhotoLoading = true;
+      updateFormLock();
       fileLabel.textContent = "तस्बिर तयार हुँदैछ...";
       try {
-        pendingImageDataUrl = await compressImageFile(file);
+        const dataUrl = await compressImageFile(file);
+        if (job !== photoJob) return;
+        pendingImageDataUrl = dataUrl;
         thumb.src = pendingImageDataUrl;
         thumb.classList.remove("hidden");
         if (photoClearBtn) photoClearBtn.classList.remove("hidden");
         fileLabel.textContent = file.name.slice(0, 22);
       } catch (_) {
-        fileLabel.textContent = "फोटो लोड भएन — अर्को छान्नुहोस्";
+        if (job === photoJob) fileLabel.textContent = "फोटो लोड भएन — अर्को छान्नुहोस्";
+      } finally {
+        if (job === photoJob) {
+          isPhotoLoading = false;
+          updateFormLock();
+        }
       }
     });
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isPhotoLoading || isSending) return;
       const authorInput = $("memory-author");
       const errorEl = $("memory-error");
       const author = authorInput.value.trim();
@@ -852,17 +898,25 @@
       }
 
       const entry = {
-        id: Date.now(),
+        id: `m${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         author,
         caption,
         memoryWith,
         image: pendingImageDataUrl || "",
         createdAt: new Date().toISOString(),
       };
+      // An unchanged retry keeps its id, so the script can skip an entry it already saved.
+      if (
+        failedEntry &&
+        ["author", "caption", "memoryWith", "image"].every((key) => failedEntry[key] === entry[key])
+      ) {
+        entry.id = failedEntry.id;
+      }
 
       const SUBMIT_LABEL = "सम्झना / सन्देश पठाउनुहोस्";
       const showSubmitError = (msg) => {
-        submitBtn.disabled = false;
+        isSending = false;
+        updateFormLock();
         submitBtn.textContent = SUBMIT_LABEL;
         if (errorEl) {
           errorEl.textContent = msg;
@@ -870,7 +924,8 @@
         }
       };
 
-      submitBtn.disabled = true;
+      isSending = true;
+      updateFormLock();
       submitBtn.textContent = "पठाउँदैछ...";
 
       let uploadedToDrive = false;
@@ -885,9 +940,10 @@
           if (res.ok) {
             const result = await res.json();
             if (result && result.ok) {
-              if (result.imageUrl) entry.image = result.imageUrl;
               entry.isCloud = true;
               awaitingApproval = result.pending === true;
+              // Until approval the Drive photo is private, so keep showing the local copy.
+              if (result.imageUrl && !awaitingApproval) entry.image = result.imageUrl;
               // The sender sees their own entry now; others see it once approved.
               cloudMemories.unshift(entry);
               uploadedToDrive = true;
@@ -901,6 +957,7 @@
         // form and ask them to retry, rather than saving it only on this phone
         // where the couple would never see it.
         if (!uploadedToDrive) {
+          failedEntry = entry;
           showSubmitError("माफ गर्नुहोस्, सम्झना पठाउन सकिएन। इन्टरनेट जाँच गरी फेरि थिच्नुहोस्।");
           return;
         }
@@ -913,9 +970,10 @@
         }
       }
 
+      failedEntry = null;
+      isSending = false;
       form.reset();
       clearSelectedPhoto();
-      submitBtn.disabled = false;
       submitBtn.textContent = SUBMIT_LABEL;
 
       renderGallery();
@@ -1352,11 +1410,11 @@
         return;
       }
 
-      drawCard(rawName);
       const slug = rawName.trim().replace(/\s+/g, "-").replace(/[\\/:*?"<>|]/g, "") || "Guest";
       const fileName = `${cfg.downloadCard.filePrefix}-${slug}.jpg`;
 
       try {
+        drawCard(rawName);
         canvas.toBlob(
           (blob) => {
             if (!blob) {
@@ -1412,6 +1470,10 @@
 
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => drawCard(input.value));
+      // Fonts load in the background; redraw the card whenever more of them arrive.
+      if (document.fonts.addEventListener) {
+        document.fonts.addEventListener("loadingdone", () => drawCard(input.value));
+      }
     } else {
       drawCard(input.value);
     }

@@ -48,7 +48,9 @@ body {
   position: relative;
   width: 100%;
   max-width: 430px;
+  height: 100vh; /* fallback for phones without dvh support */
   height: 100dvh;
+  max-height: 100vh;
   max-height: 100dvh;
   background-color: var(--ivory);
   overflow: hidden;
@@ -60,7 +62,9 @@ body {
 
 @media (min-width: 500px) {
   .invitation-shell {
+    height: min(94vh, 880px);
     height: min(94dvh, 880px);
+    max-height: min(94vh, 880px);
     max-height: min(94dvh, 880px);
     border-radius: 28px;
   }
@@ -125,10 +129,11 @@ body {
   justify-content: center;
   transform: scale(1);
   opacity: 1;
+  /* Closing (replay): show the overlay at once so the leaves are seen swinging shut */
   transition:
-    opacity 0.65s ease 1.05s,
-    transform 1.55s cubic-bezier(0.4, 0, 0.2, 1) 0.3s,
-    visibility 0s linear 1.75s;
+    opacity 0.3s ease,
+    transform 1.35s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s;
 }
 
 .doors-overlay.is-open {
@@ -136,6 +141,11 @@ body {
   opacity: 0;
   transform: scale(1.16);
   visibility: hidden;
+  /* Opening: fade out only after the leaves have swung open */
+  transition:
+    opacity 0.65s ease 1.05s,
+    transform 1.55s cubic-bezier(0.4, 0, 0.2, 1) 0.3s,
+    visibility 0s linear 1.75s;
 }
 
 .door-stage {
@@ -754,6 +764,7 @@ body {
 #sec-download .section-frame > .my-auto { margin: 0 0 auto; }
 #sec-download .section-frame > :last-child { margin-top: 0; }
 #sec-download .mx-auto.overflow-hidden.rounded-xl {
+  width: min(232px, calc((100vh - 410px) * 0.714));
   width: min(232px, calc((100dvh - 410px) * 0.714));
   min-width: 170px;
 }
@@ -788,5 +799,12 @@ a.bg-crimson {
 #sec-party div:has(> #feast-venue-map) {
   flex: 0 0 auto;
   min-height: 0;
+  height: clamp(130px, 24vh, 200px);
   height: clamp(130px, 24dvh, 200px);
+}
+
+/* Phones without dvh support: keep modal images inside the screen */
+@supports not (height: 1dvh) {
+  #lightbox-img { max-height: 62vh; }
+  #card-modal-img { max-height: 58vh; }
 }
