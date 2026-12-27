@@ -55,6 +55,7 @@ window.WEDDING_CONFIG = {
     timeLabel: "भोज समय",
     isoStart: "2027-01-20T17:00:00+05:45",
     isoEnd: "2027-01-20T22:00:00+05:45", // calendar entry end; the card says "5 PM onwards"
+    leaveReminderMinutes: 60, // calendar "time to leave" reminder: minutes before the start
   },
 
   // 4. Party Venue & Map Coordinates

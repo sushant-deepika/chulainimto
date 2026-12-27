@@ -952,9 +952,11 @@ a.bg-crimson {
 .event-btn:active { transform: scale(0.97); }
 .event-btn:focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
 
-#sec-party h2 { text-wrap: balance; }
+#sec-party h2,
+#sec-download h2 { text-wrap: balance; }
 @media (max-width: 380px) {
-  #sec-party h2.font-newari-title { font-size: 23px; }
+  #sec-party h2.font-newari-title,
+  #sec-download h2.font-newari-title { font-size: 23px; }
 }
 @media (max-height: 680px) {
   #sec-party .section-frame { gap: 10px; padding: 16px 16px 14px; }

@@ -495,38 +495,101 @@
   function initCalendarDownload() {
     const btn = $("add-calendar-btn");
     if (!btn) return;
+
+    const fmt = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+    const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/[,;]/g, (c) => `\\${c}`);
+    const MINUTE = 60 * 1000;
+    const DAY = 24 * 60 * MINUTE;
+
+    // Fixed UIDs let calendar apps recognise an entry that was saved before.
+    const entry = ({ uid, start, end, title, location, description, isReminder }) => [
+      "BEGIN:VEVENT",
+      `UID:${uid}@newari-invite`,
+      `DTSTAMP:${fmt(Date.now())}`,
+      `DTSTART:${fmt(start)}`,
+      `DTEND:${fmt(end)}`,
+      `SUMMARY:${esc(title)}`,
+      ...(location ? [`LOCATION:${esc(location)}`] : []),
+      `DESCRIPTION:${esc(description)}`,
+      ...(isReminder
+        ? [
+            "TRANSP:TRANSPARENT",
+            "BEGIN:VALARM",
+            "ACTION:DISPLAY",
+            `DESCRIPTION:${esc(title)}`,
+            "TRIGGER:PT0S",
+            "END:VALARM",
+          ]
+        : []),
+      "END:VEVENT",
+    ];
+
+    // The event plus one short entry per reminder. Calendar apps often drop or limit
+    // several alerts on one event, but separate entries always show up.
+    const eventWithReminders = ({ key, day, title, location, description }) => {
+      const start = new Date(day.isoStart).getTime();
+      const end = day.isoEnd ? new Date(day.isoEnd).getTime() : start + 120 * MINUTE;
+      const when = `${day.bikramSambat}, ${day.dayOfWeek} • ${day.time}`;
+      const reminders = [
+        ["2d", start - 2 * DAY, "२ दिन बाँकी"],
+        ["1d", start - DAY, "१ दिन बाँकी"],
+        ["leave", start - (day.leaveReminderMinutes || 60) * MINUTE, "निस्कने समय भयो"],
+      ].filter(([, at]) => at > Date.now());
+
+      return [
+        ...entry({ uid: key, start, end, title, location, description }),
+        ...reminders.flatMap(([id, at, label]) =>
+          entry({
+            uid: `${key}-${id}`,
+            start: at,
+            end: at + 15 * MINUTE,
+            title: `${label}: ${title}`,
+            location,
+            description: when,
+            isReminder: true,
+          })
+        ),
+      ];
+    };
+
     btn.addEventListener("click", () => {
-      const fmt = (iso) => new Date(iso).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-      const stamp = fmt(new Date().toISOString());
-      const f = cfg.feastDay;
+      const names = `${cfg.couple.groomFirstNameEn} & ${cfg.couple.brideFirstNameEn}`;
+      const j = cfg.jantiDay;
       const v = cfg.feastVenue;
-      const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/[,;]/g, (c) => `\\${c}`);
 
       const ics = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//Hindu Newari Wedding Party Invitation//NE",
-        "BEGIN:VEVENT",
-        `UID:${Date.now()}-party@newari-invite`,
-        `DTSTAMP:${stamp}`,
-        `DTSTART:${fmt(f.isoStart)}`,
-        `DTEND:${fmt(f.isoEnd)}`,
-        `SUMMARY:शुभ विवाह प्रीति भोज — ${esc(`${cfg.couple.groomFirstNameEn} & ${cfg.couple.brideFirstNameEn}`)}`,
-        `LOCATION:${esc(`${v.name}, ${v.address}`)}`,
-        `DESCRIPTION:${esc(`${cfg.couple.invitationVerse} Directions: ${v.googleMapsUrl}`)}`,
-        "END:VEVENT",
+        "PRODID:-//Hindu Newari Wedding Invitation//NE",
+        ...(j && j.isoStart
+          ? eventWithReminders({
+              key: "sushant-deepika-janti",
+              day: j,
+              title: `शुभ जन्ती — ${names}`,
+              location: j.place,
+              description: `${j.bikramSambat}, ${j.dayOfWeek} • ${j.time}`,
+            })
+          : []),
+        ...eventWithReminders({
+          key: "sushant-deepika-party",
+          day: cfg.feastDay,
+          title: `शुभ विवाह प्रीति भोज — ${names}`,
+          location: `${v.name}, ${v.address}`,
+          description: `${cfg.couple.invitationVerse} Directions: ${v.googleMapsUrl}`,
+        }),
         "END:VCALENDAR",
-      ].join("\r\n");
+      ].join("\r\n") + "\r\n";
 
       const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${cfg.couple.groomFirstNameEn}-${cfg.couple.brideFirstNameEn}-Party.ics`;
+      a.download = `${cfg.couple.groomFirstNameEn}-${cfg.couple.brideFirstNameEn}-${j ? "Janti-Party" : "Party"}.ics`;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      URL.revokeObjectURL(url);
+      // Give slower phones time to open the file before it is released.
+      setTimeout(() => URL.revokeObjectURL(url), 60 * 1000);
     });
   }
 
