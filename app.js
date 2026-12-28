@@ -1185,13 +1185,18 @@
     artReady.then(() => drawCard(input.value));
 
     // Waits for artwork and fonts (4 seconds at most) so a quick tap never saves a half-drawn card.
+    const fontSheet = document.querySelector('link[href*="fonts.googleapis.com/css2"]');
+    const fontSheetReady = new Promise((done) => {
+      if (!fontSheet || fontSheet.sheet) done();
+      else ["load", "error"].forEach((ev) => fontSheet.addEventListener(ev, done));
+    });
     function cardReady() {
-      const fonts = document.fonts && document.fonts.load
+      const loadFonts = () => Promise.all(document.fonts && document.fonts.load
         ? ["400 40px 'Pinyon Script'", "500 40px Alegreya", "italic 500 40px Alegreya", "700 40px Alegreya"].map((f) => document.fonts.load(f))
           .concat(["700 40px Laila", "800 40px Martel", "600 40px 'Noto Serif Devanagari'"].map((f) => document.fonts.load(f, "सुशान्त")))
-        : [];
+        : []);
       return Promise.race([
-        Promise.all([artReady, ...fonts]).catch(() => {}),
+        Promise.all([artReady, fontSheetReady.then(loadFonts)]).catch(() => {}),
         new Promise((done) => setTimeout(done, 4000)),
       ]);
     }
@@ -1234,8 +1239,7 @@
       const j = cfg.jantiDay;
       const en = lang === "en";
       const typedName = recipientLine(rawRecipient || "");
-      const isCouple = selectedType() === "couple"; // couple cards carry no family wording
-      const suffix = isCouple ? "" : dc.recipientSuffix || "";
+      const suffix = dc.recipientSuffix || ""; // every card here invites the whole family
       const recipient = !typedName
         ? dc.defaultRecipient || T("आदरणीय अतिथि तथा परिवारजन")
         : suffix && !SAYS_FAMILY.test(typedName)
@@ -1293,12 +1297,12 @@
 
       image(0, "ganesha", j ? 118 : 136, j ? 143 : 165);
       line(8, cfg.couple.auspiciousHeader, 28, BODY, MAROON);
-      line(10, (isCouple && dc.coupleTitle) || cfg.couple.ceremonyTitleDevanagari, 44, TITLE, MAROON);
+      line(10, cfg.couple.ceremonyTitleDevanagari, 44, TITLE, MAROON);
 
-      line(20, (!isCouple && dc.headerLabel) || T("सादर निमन्त्रणा"), 28, FLOW, BRONZE);
+      line(20, dc.headerLabel || T("सादर निमन्त्रणा"), 28, FLOW, BRONZE);
       line(4, recipient, en ? 60 : 52, en ? FLOW : BOLD, INK);
 
-      const verse = (isCouple && dc.coupleVerse) || cfg.couple.invitationVerse;
+      const verse = cfg.couple.invitationVerse;
       const verseSize = en ? (j ? 29 : 31) : 27;
       const verseLines = wrapText(verse, W - 230, verseSize, FLOW);
       const verseStep = verseSize * (en ? 1.3 : 1.55);
@@ -1349,7 +1353,7 @@
       }
       event(T("प्रीति भोज"), f, v.name, v.address);
 
-      line(26, (!isCouple && dc.attendanceLine) || T("तपाईंको गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं"), en ? 30 : 26, FLOW, INK);
+      line(26, dc.attendanceLine || T("तपाईंको गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं"), en ? 30 : 26, FLOW, INK);
       line(6, dc.footerNote, 26, BODY, BRONZE);
 
       const inner = H - 116;
@@ -1367,7 +1371,6 @@
     input.addEventListener("input", () => drawCard(input.value));
     typeGroup.addEventListener("change", () => {
       typeGroup.classList.remove("is-missing");
-      $("recipient-suffix-hint").classList.toggle("hidden", selectedType() === "couple");
       statusEl.classList.add("hidden");
       drawCard(input.value);
     });
@@ -1465,12 +1468,7 @@
               a.remove();
             }
 
-            statusEl.textContent = T(
-              selectedType() === "couple"
-                ? '"{name}" को नामसहित निमन्त्रणा कार्ड तयार भयो!'
-                : '"{name}" परिवारको चुलैनिम्तो कार्ड तयार भयो!',
-              { name: rawName }
-            );
+            statusEl.textContent = T('"{name}" परिवारको चुलैनिम्तो कार्ड तयार भयो!', { name: rawName });
             statusEl.classList.remove("hidden");
             launchConfetti();
           },

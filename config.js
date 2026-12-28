@@ -92,11 +92,8 @@ window.WEDDING_CONFIG = {
 
   // 7. Personalized JPEG Invitation Card Download Settings
   //    चुलैनिम्तो: the whole household is invited. recipientSuffix is added
-  //    after the name typed on the card, except for couples or if it already says परिवार.
+  //    after the name typed on the card, unless it already says परिवार.
   downloadCard: {
-    coupleTitle: "शुभ विवाह प्रीति भोज निमन्त्रणा", // card heading when Couple is chosen
-    coupleVerse: // message on the card when Couple is chosen
-      "आदरणीय बुवाआमा, मान्यजन तथा पितृहरूको आशीर्वादले सुशान्त र दीपिकाको शुभ विवाहको पावन उपलक्ष्यमा आयोजित प्रीति भोज समारोहमा यहाँलाई हार्दिक स्वागत गर्दछौं।",
     headerLabel: "चुलैनिम्तो • सादर निमन्त्रणा",
     recipientSuffix: "सपरिवार",
     defaultRecipient: "आदरणीय अतिथि सपरिवार",
@@ -124,7 +121,7 @@ window.WEDDING_CONFIG = {
       auspiciousHeader: "|| Shree Ganeshaya Namah ||",
       ceremonyTitleDevanagari: "Wedding Feast • Family Invitation",
       invitationVerse:
-        "Blessed by our parents, elders, and ancestors, we warmly welcome you and your entire family to the wedding feast on the auspicious marriage of Sushant and Deepika.",
+        "Blessed by our parents, elders, and ancestors, we warmly welcome you and your entire family (Chulainimto) to the wedding feast on the auspicious marriage of Sushant and Deepika.",
     },
     families: {
       groom: {
@@ -161,9 +158,6 @@ window.WEDDING_CONFIG = {
       subtitle: "Share a fun old photo with the bride or groom, or send your wishes now!",
     },
     downloadCard: {
-      coupleTitle: "Wedding Feast Invitation",
-      coupleVerse:
-        "Blessed by our parents, elders, and ancestors, we warmly welcome you to the wedding feast on the auspicious marriage of Sushant and Deepika.",
       headerLabel: "Cordially Invited with Family",
       recipientSuffix: "with Family",
       defaultRecipient: "Our Respected Guest with Family",
