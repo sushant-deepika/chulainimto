@@ -6,14 +6,93 @@
 (function () {
   "use strict";
 
-  const cfg = window.WEDDING_CONFIG;
-  if (!cfg) return;
+  const baseCfg = window.WEDDING_CONFIG;
+  if (!baseCfg) return;
+  let cfg = baseCfg; // setLanguage() swaps this for the English version
 
   const $ = (id) => document.getElementById(id);
 
   function toNepaliDigits(num) {
     const digits = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
     return String(num).replace(/\d/g, (d) => digits[Number(d)]);
+  }
+
+  // --------------------------------------------------------------------------
+  // 0. LANGUAGE (नेपाली / English) — wording in lang.js, details in config.js "en"
+  // --------------------------------------------------------------------------
+  const LANG_STORAGE_KEY = "wedding_invite_lang";
+  const NE_TO_EN = window.WEDDING_STRINGS_EN || {};
+  const EN_TO_NE = Object.fromEntries(Object.entries(NE_TO_EN).map(([ne, en]) => [en, ne]));
+  const languageListeners = []; // each redraws one part of the page after a switch
+  let lang = "ne";
+
+  // Takes the Nepali text and returns it in the current language, filling {placeholders}.
+  function T(ne, vars = {}) {
+    const text = (lang === "en" && NE_TO_EN[ne]) || ne;
+    return text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? vars[key] : all));
+  }
+
+  const localDigits = (num) => (lang === "en" ? String(num) : toNepaliDigits(num));
+  const coupleNames = () => `${cfg.couple.groomFirstName} ${T("र")} ${cfg.couple.brideFirstName}`;
+
+  // Copy of the Nepali settings with the English values laid over them.
+  function mergeConfig(base, over) {
+    const merged = { ...base };
+    Object.entries(over || {}).forEach(([key, value]) => {
+      merged[key] = value && typeof value === "object" ? mergeConfig(base[key], value) : value;
+    });
+    return merged;
+  }
+
+  // Swaps fixed page wording found in lang.js; text written by guests is left alone.
+  function translatePage() {
+    const map = lang === "en" ? NE_TO_EN : EN_TO_NE;
+    const swap = (text) => {
+      const found = map[text.trim().replace(/\s+/g, " ")];
+      return found ? text.replace(text.trim(), () => found) : text;
+    };
+    const guestText = "#memory-gallery, #lightbox-caption, #lightbox-author, script";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.parentElement.closest(guestText)) continue;
+      const next = swap(node.nodeValue);
+      if (next !== node.nodeValue) node.nodeValue = next;
+    }
+    ["aria-label", "placeholder", "alt", "title"].forEach((attr) => {
+      document.querySelectorAll(`[${attr}]`).forEach((el) => {
+        if (!el.closest(guestText)) el.setAttribute(attr, swap(el.getAttribute(attr)));
+      });
+    });
+  }
+
+  function setLanguage(next) {
+    lang = next === "en" ? "en" : "ne";
+    cfg = lang === "en" ? mergeConfig(baseCfg, baseCfg.en) : baseCfg;
+    document.documentElement.lang = lang;
+    translatePage();
+    hydrateContent();
+    updateTimers();
+    languageListeners.forEach((redraw) => redraw());
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
+    });
+  }
+
+  function initLanguageSwitch() {
+    const nepaliTitle = document.title;
+    languageListeners.push(() => {
+      document.title = (lang === "en" && cfg.pageTitle) || nepaliTitle;
+    });
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setLanguage(btn.dataset.lang);
+        try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (_) {}
+      });
+    });
+    let saved = "ne";
+    try { saved = localStorage.getItem(LANG_STORAGE_KEY) || "ne"; } catch (_) {}
+    setLanguage(saved);
   }
 
   function escapeHTML(str) {
@@ -47,7 +126,7 @@
   function hydrateContent() {
     const doorNames = $("door-couple-names");
     if (doorNames) {
-      doorNames.textContent = `${cfg.couple.groomFirstName} र ${cfg.couple.brideFirstName}`;
+      doorNames.textContent = coupleNames();
     }
 
     // Page 1: Hero & Families
@@ -101,7 +180,7 @@
 
     // Page 6: Closing Card
     $("closing-blessing-img").src = cfg.couple.blessingImage;
-    $("closing-names").textContent = `${cfg.couple.groomFirstName} र ${cfg.couple.brideFirstName}`;
+    $("closing-names").textContent = coupleNames();
     $("closing-monogram").textContent = cfg.couple.monogram;
     $("closing-fday-np").textContent = `${f.bikramSambat} • ${f.dayOfWeek.split("•")[0].trim()}`;
     $("closing-fday-en").textContent = `${f.gregorianDate} • ${f.time} • ${cfg.feastVenue.name}`;
@@ -269,10 +348,10 @@
       const label = $("audio-label");
       if (this.isPlaying) {
         btn.classList.add("is-playing");
-        label.textContent = "संगीत";
+        label.textContent = T("संगीत");
       } else {
         btn.classList.remove("is-playing");
-        label.textContent = "बन्द";
+        label.textContent = T("बन्द");
       }
     },
   };
@@ -366,6 +445,9 @@
       .join("");
 
     const dots = Array.from(dotsNav.querySelectorAll(".progress-dot"));
+    languageListeners.push(() => {
+      dots.forEach((dot, i) => dot.setAttribute("aria-label", `${T("खण्ड")} ${localDigits(i + 1)}`));
+    });
 
     window.scrollToSection = (index) => {
       if (sections[index]) {
@@ -479,7 +561,7 @@
 
       window.L.marker([lat, lng], { icon: sdLogoPin })
         .addTo(map)
-        .bindPopup(`<strong>${escapeHTML(venueObj.name)}</strong><br>${escapeHTML(venueObj.address)}`);
+        .bindPopup(() => `<strong>${escapeHTML(cfg.feastVenue.name)}</strong><br>${escapeHTML(cfg.feastVenue.address)}`);
 
       feastMapInstance = map;
       setTimeout(() => map.invalidateSize(), 150);
@@ -531,9 +613,9 @@
       const end = day.isoEnd ? new Date(day.isoEnd).getTime() : start + 120 * MINUTE;
       const when = `${day.bikramSambat}, ${day.dayOfWeek} • ${day.time}`;
       const reminders = [
-        ["2d", start - 2 * DAY, "२ दिन बाँकी"],
-        ["1d", start - DAY, "१ दिन बाँकी"],
-        ["leave", start - (day.leaveReminderMinutes || 60) * MINUTE, "निस्कने समय भयो"],
+        ["2d", start - 2 * DAY, T("२ दिन बाँकी")],
+        ["1d", start - DAY, T("१ दिन बाँकी")],
+        ["leave", start - (day.leaveReminderMinutes || 60) * MINUTE, T("निस्कने समय भयो")],
       ].filter(([, at]) => at > Date.now());
 
       return [
@@ -565,7 +647,7 @@
           ? eventWithReminders({
               key: "sushant-deepika-janti",
               day: j,
-              title: `शुभ जन्ती — ${names}`,
+              title: `${T("शुभ जन्ती")} — ${names}`,
               location: j.place,
               description: `${j.bikramSambat}, ${j.dayOfWeek} • ${j.time}`,
             })
@@ -573,7 +655,7 @@
         ...eventWithReminders({
           key: "sushant-deepika-party",
           day: cfg.feastDay,
-          title: `शुभ विवाह प्रीति भोज — ${names}`,
+          title: `${T("शुभ विवाह प्रीति भोज")} — ${names}`,
           location: `${v.name}, ${v.address}`,
           description: `${cfg.couple.invitationVerse} Directions: ${v.googleMapsUrl}`,
         }),
@@ -602,22 +684,22 @@
     const diff = feastTarget - now;
 
     if (diff <= 0) {
-      $("cd-days").textContent = "००";
-      $("cd-hours").textContent = "००";
-      $("cd-mins").textContent = "००";
-      $("cd-secs").textContent = "००";
-      $("countdown-status").textContent = "शुभ विवाह प्रीति भोजको हार्दिक स्वागतम्!";
+      $("cd-days").textContent = localDigits("00");
+      $("cd-hours").textContent = localDigits("00");
+      $("cd-mins").textContent = localDigits("00");
+      $("cd-secs").textContent = localDigits("00");
+      $("countdown-status").textContent = T("शुभ विवाह प्रीति भोजको हार्दिक स्वागतम्!");
     } else {
       const d = Math.floor(diff / (1000 * 60 * 60 * 24));
       const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
       const m = Math.floor((diff / (1000 * 60)) % 60);
       const s = Math.floor((diff / 1000) % 60);
 
-      $("cd-days").textContent = toNepaliDigits(String(d).padStart(2, "0"));
-      $("cd-hours").textContent = toNepaliDigits(String(h).padStart(2, "0"));
-      $("cd-mins").textContent = toNepaliDigits(String(m).padStart(2, "0"));
-      $("cd-secs").textContent = toNepaliDigits(String(s).padStart(2, "0"));
-      $("countdown-status").textContent = `प्रीति भोज (${cfg.feastDay.bikramSambat}) सम्म बाँकी समय`;
+      $("cd-days").textContent = localDigits(String(d).padStart(2, "0"));
+      $("cd-hours").textContent = localDigits(String(h).padStart(2, "0"));
+      $("cd-mins").textContent = localDigits(String(m).padStart(2, "0"));
+      $("cd-secs").textContent = localDigits(String(s).padStart(2, "0"));
+      $("countdown-status").textContent = T("{event} ({date}) सम्म बाँकी समय", { event: T("प्रीति भोज"), date: cfg.feastDay.bikramSambat });
     }
 
     $("feast-countdown-pill").textContent = `${cfg.feastVenue.name} • ${cfg.feastDay.time}`;
@@ -777,7 +859,7 @@
       thumb.src = "";
       thumb.classList.add("hidden");
       if (photoClearBtn) photoClearBtn.classList.add("hidden");
-      fileLabel.textContent = "फोटो छान्नुहोस्";
+      fileLabel.textContent = T("फोटो छान्नुहोस्");
     }
 
     tabShare.addEventListener("click", () => setActiveTab("share"));
@@ -808,18 +890,18 @@
 
     function renderGallery() {
       const memories = getMergedMemories();
-      countEl.textContent = toNepaliDigits(memories.length);
+      countEl.textContent = localDigits(memories.length);
 
       if (memories.length === 0) {
         gallery.innerHTML = `
           <div class="memory-empty-card col-span-2 flex flex-col items-center justify-center rounded-2xl border border-goldBright/60 bg-ivoryLight px-5 py-8 text-center shadow-lg">
             <span class="flex h-11 w-11 items-center justify-center rounded-full border border-gold/60 bg-crimson/10 text-lg text-crimson">✦</span>
-            <p class="font-newari-title mt-2.5 text-base text-crimson">सजाइएका सम्झना र सन्देशहरू</p>
+            <p class="font-newari-title mt-2.5 text-base text-crimson">${T("सजाइएका सम्झना र सन्देशहरू")}</p>
             <p class="font-devanagari mt-1 max-w-[240px] text-[11px] leading-relaxed text-charcoal/80">
-              ${cfg.couple.groomFirstName} र ${cfg.couple.brideFirstName} का लागि पहिलो सम्झना फोटो वा शुभकामना सन्देश यहाँ राख्नुहोस्!
+              ${T("{names} का लागि पहिलो सम्झना फोटो वा शुभकामना सन्देश यहाँ राख्नुहोस्!", { names: coupleNames() })}
             </p>
             <button type="button" id="empty-share-cta" class="font-devanagari mt-3 rounded-full border border-goldBright bg-crimson px-5 py-2 text-[11px] font-semibold text-ivoryLight shadow transition hover:bg-crimsonBright">
-              पहिलो सम्झना पठाउनुहोस्
+              ${T("पहिलो सम्झना पठाउनुहोस्")}
             </button>
           </div>`;
         const emptyCta = $("empty-share-cta");
@@ -837,7 +919,7 @@
             : `<button
                 type="button"
                 data-del-id="${safeId}"
-                title="हटाउनुहोस्"
+                title="${T("हटाउनुहोस्")}"
                 class="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/65 text-[10px] text-white opacity-85 hover:bg-crimson"
               >×</button>`;
 
@@ -846,7 +928,7 @@
             <div class="polaroid-card group relative overflow-hidden rounded-2xl border border-gold/70 bg-ivoryLight p-2 shadow-md">
               <div data-open-id="${safeId}" class="relative h-28 w-full cursor-pointer overflow-hidden rounded-xl bg-ivory">
                 <img src="${safeImage}" alt="${escapeHTML(m.caption || m.author)}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
-                <span class="font-devanagari absolute left-1.5 top-1.5 rounded-full bg-crimson/90 px-2 py-0.5 text-[8.5px] font-bold text-ivoryLight">${escapeHTML(m.memoryWith)}</span>
+                <span class="font-devanagari absolute left-1.5 top-1.5 rounded-full bg-crimson/90 px-2 py-0.5 text-[8.5px] font-bold text-ivoryLight">${escapeHTML(T(m.memoryWith))}</span>
                 ${delBtn}
               </div>
               ${m.caption ? `<p class="font-devanagari mt-1.5 truncate text-[10.5px] font-bold text-charcoal">${escapeHTML(m.caption)}</p>` : ""}
@@ -858,7 +940,7 @@
           <div data-open-id="${safeId}" class="polaroid-card relative flex min-h-[126px] cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-gold/75 bg-gradient-to-b from-ivoryLight to-ivory p-3 shadow-md">
             <div>
               <div class="flex items-center justify-between gap-1">
-                <span class="font-devanagari rounded-full bg-crimson/90 px-2 py-0.5 text-[8.5px] font-bold text-ivoryLight">${escapeHTML(m.memoryWith)}</span>
+                <span class="font-devanagari rounded-full bg-crimson/90 px-2 py-0.5 text-[8.5px] font-bold text-ivoryLight">${escapeHTML(T(m.memoryWith))}</span>
                 <span class="font-display text-lg leading-none text-gold">“</span>
               </div>
               <p class="font-devanagari mt-2 line-clamp-3 text-[11px] leading-snug text-charcoal">${escapeHTML(m.caption)}</p>
@@ -882,7 +964,7 @@
             lbImg.src = "";
             lbImg.classList.add("hidden");
           }
-          $("lightbox-tag").textContent = item.memoryWith;
+          $("lightbox-tag").textContent = T(item.memoryWith);
           $("lightbox-caption").textContent = item.caption || "";
           $("lightbox-author").textContent = `— ${item.author}`;
           $("memory-lightbox").classList.remove("hidden");
@@ -915,7 +997,7 @@
       const job = photoJob;
       isPhotoLoading = true;
       updateFormLock();
-      fileLabel.textContent = "तस्बिर तयार हुँदैछ...";
+      fileLabel.textContent = T("तस्बिर तयार हुँदैछ...");
       try {
         const dataUrl = await compressImageFile(file);
         if (job !== photoJob) return;
@@ -925,7 +1007,7 @@
         if (photoClearBtn) photoClearBtn.classList.remove("hidden");
         fileLabel.textContent = file.name.slice(0, 22);
       } catch (_) {
-        if (job === photoJob) fileLabel.textContent = "फोटो लोड भएन — अर्को छान्नुहोस्";
+        if (job === photoJob) fileLabel.textContent = T("फोटो लोड भएन — अर्को छान्नुहोस्");
       } finally {
         if (job === photoJob) {
           isPhotoLoading = false;
@@ -948,7 +1030,7 @@
 
       if (!author) {
         if (errorEl) {
-          errorEl.textContent = "कृपया पहिले तपाईंको शुभ नाम लेख्नुहोस्!";
+          errorEl.textContent = T("कृपया पहिले तपाईंको शुभ नाम लेख्नुहोस्!");
           errorEl.classList.remove("hidden");
         }
         authorInput.classList.add("border-crimson", "ring-1", "ring-crimson");
@@ -958,7 +1040,7 @@
 
       if (!pendingImageDataUrl && !caption) {
         if (errorEl) {
-          errorEl.textContent = "कृपया फोटो वा शुभकामना सन्देश लेख्नुहोस्!";
+          errorEl.textContent = T("कृपया फोटो वा शुभकामना सन्देश लेख्नुहोस्!");
           errorEl.classList.remove("hidden");
         }
         $("memory-caption").focus();
@@ -981,11 +1063,10 @@
         entry.id = failedEntry.id;
       }
 
-      const SUBMIT_LABEL = "सम्झना / सन्देश पठाउनुहोस्";
       const showSubmitError = (msg) => {
         isSending = false;
         updateFormLock();
-        submitBtn.textContent = SUBMIT_LABEL;
+        submitBtn.textContent = T("सम्झना / सन्देश पठाउनुहोस्");
         if (errorEl) {
           errorEl.textContent = msg;
           errorEl.classList.remove("hidden");
@@ -994,7 +1075,7 @@
 
       isSending = true;
       updateFormLock();
-      submitBtn.textContent = "पठाउँदैछ...";
+      submitBtn.textContent = T("पठाउँदैछ...");
 
       let uploadedToDrive = false;
       let awaitingApproval = false;
@@ -1026,14 +1107,14 @@
         // where the couple would never see it.
         if (!uploadedToDrive) {
           failedEntry = entry;
-          showSubmitError("माफ गर्नुहोस्, सम्झना पठाउन सकिएन। इन्टरनेट जाँच गरी फेरि थिच्नुहोस्।");
+          showSubmitError(T("माफ गर्नुहोस्, सम्झना पठाउन सकिएन। इन्टरनेट जाँच गरी फेरि थिच्नुहोस्।"));
           return;
         }
       } else {
         const list = loadMemories();
         list.unshift(entry);
         if (!saveMemories(list.slice(0, 18))) {
-          showSubmitError("यो फोनमा ठाउँ पुगेन — सानो फोटो छान्नुहोस् वा सन्देश मात्र पठाउनुहोस्।");
+          showSubmitError(T("यो फोनमा ठाउँ पुगेन — सानो फोटो छान्नुहोस् वा सन्देश मात्र पठाउनुहोस्।"));
           return;
         }
       }
@@ -1042,17 +1123,17 @@
       isSending = false;
       form.reset();
       clearSelectedPhoto();
-      submitBtn.textContent = SUBMIT_LABEL;
+      submitBtn.textContent = T("सम्झना / सन्देश पठाउनुहोस्");
 
       renderGallery();
       setActiveTab("gallery");
       if (toastEl) {
         if (awaitingApproval) {
-          toastEl.textContent = "✓ धन्यवाद! परिवारले स्वीकृत गरेपछि तपाईंको सम्झना सबैले देख्नेछन्।";
+          toastEl.textContent = T("✓ धन्यवाद! परिवारले स्वीकृत गरेपछि तपाईंको सम्झना सबैले देख्नेछन्।");
         } else if (uploadedToDrive) {
-          toastEl.textContent = "✓ धन्यवाद! तपाईंको सम्झना सुरक्षित रूपमा पठाइयो।";
+          toastEl.textContent = T("✓ धन्यवाद! तपाईंको सम्झना सुरक्षित रूपमा पठाइयो।");
         } else {
-          toastEl.textContent = "✓ धन्यवाद! तपाईंको सम्झना यहाँ सजाइयो।";
+          toastEl.textContent = T("✓ धन्यवाद! तपाईंको सम्झना यहाँ सजाइयो।");
         }
         toastEl.classList.remove("hidden");
         setTimeout(() => toastEl.classList.add("hidden"), 4500);
@@ -1061,6 +1142,7 @@
     });
 
     renderGallery();
+    languageListeners.push(renderGallery);
     fetchCloudMemories();
   }
 
@@ -1073,6 +1155,20 @@
     const input = $("recipient-name-input");
     const downloadBtn = $("download-jpeg-btn");
     const statusEl = $("download-status");
+    const typeGroup = $("recipient-type");
+    const selectedType = () => typeGroup.querySelector("input:checked")?.value || "";
+
+    // "राजेश तुलाधर" + male -> "श्री राजेश तुलाधर". A title the guest typed is not doubled.
+    const TITLES = { male: "श्री {name}", female: "श्रीमती {name}", couple: "श्री {name} तथा परिवार" };
+    const TYPED_TITLE = /^(?:श्रीमती|श्रीमान्|सुश्री|श्री|shrimati|shreemati|srimati|shree|shri|mrs|mr|ms)\.?\s+/i;
+    const SAYS_FAMILY = /परिवार|family/i;
+    function recipientLine(rawName) {
+      const typed = rawName.trim();
+      const type = selectedType();
+      if (!typed || !type) return typed;
+      const name = typed.replace(TYPED_TITLE, "");
+      return T(TITLES[type === "couple" && SAYS_FAMILY.test(name) ? "male" : type], { name });
+    }
 
     const portraitImg = new Image();
     let portraitLoaded = false;
@@ -1158,11 +1254,11 @@
       const dc = cfg.downloadCard;
       const f = cfg.feastDay;
       const v = cfg.feastVenue;
-      const typedName = (rawRecipient || "").trim();
+      const typedName = recipientLine(rawRecipient || "");
       const suffix = dc.recipientSuffix || "";
       const recipient = !typedName
-        ? dc.defaultRecipient || "आदरणीय अतिथि तथा परिवारजन"
-        : suffix && !typedName.includes("परिवार")
+        ? dc.defaultRecipient || T("आदरणीय अतिथि तथा परिवारजन")
+        : suffix && !SAYS_FAMILY.test(typedName)
           ? `${typedName} ${suffix}`
           : typedName;
 
@@ -1279,11 +1375,11 @@
       nameGrad.addColorStop(0.5, "#A61717");
       nameGrad.addColorStop(1, "#6D0000");
       ctx.fillStyle = nameGrad;
-      fitText(`${cfg.couple.groomFirstName}  र  ${cfg.couple.brideFirstName}`, mid, 918, W - 260, 80, ["700", NAMES]);
+      fitText(`${cfg.couple.groomFirstName}  ${T("र")}  ${cfg.couple.brideFirstName}`, mid, 918, W - 260, 80, ["700", NAMES]);
 
       // Guest name on a gold rule, like a handwritten line
       ctx.fillStyle = BROWN;
-      fitText(dc.headerLabel || "सादर निमन्त्रणा", mid, 974, 700, 25, ["600", BODY]);
+      fitText(dc.headerLabel || T("सादर निमन्त्रणा"), mid, 974, 700, 25, ["600", BODY]);
       ctx.fillStyle = INK;
       fitText(recipient, mid, 1031, W - 260, 50, ["700", BODY]);
       drawHairlineDivider(mid, 1054, 380);
@@ -1318,7 +1414,7 @@
           sub: comma > 0 ? j.place.slice(comma + 1).trim() : "",
         });
         drawEvent(W - 306, {
-          label: "प्रीति भोज",
+          label: T("प्रीति भोज"),
           date: f.bikramSambat,
           day: `${words(f.dayOfWeek)} • ${f.gregorianDate}`,
           time: f.time,
@@ -1357,12 +1453,21 @@
 
       // Closing lines
       ctx.fillStyle = INK;
-      fitText(dc.attendanceLine || "तपाईंको गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं", mid, 1386, W - 220, 24, ["600", BODY]);
+      fitText(dc.attendanceLine || T("तपाईंको गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं"), mid, 1386, W - 220, 24, ["600", BODY]);
       ctx.fillStyle = BROWN;
       fitText(dc.footerNote, mid, 1422, W - 220, 22, ["600", BODY]);
     }
 
     input.addEventListener("input", () => drawCard(input.value));
+    typeGroup.addEventListener("change", () => {
+      typeGroup.classList.remove("is-missing");
+      statusEl.classList.add("hidden");
+      drawCard(input.value);
+    });
+    languageListeners.push(() => {
+      statusEl.classList.add("hidden");
+      drawCard(input.value);
+    });
 
     const cardModal = $("card-save-modal");
     const cardModalImg = $("card-modal-img");
@@ -1393,9 +1498,16 @@
 
     downloadBtn.addEventListener("click", () => {
       const rawName = input.value.trim();
+      if (!selectedType()) {
+        typeGroup.classList.add("is-missing");
+        typeGroup.querySelector("input").focus();
+        statusEl.textContent = T("कृपया पहिले पुरुष, महिला वा दम्पती छान्नुहोस्!");
+        statusEl.classList.remove("hidden");
+        return;
+      }
       if (!rawName) {
         input.focus();
-        statusEl.textContent = "कृपया पहिले निमन्त्रित परिवारको नाम लेख्नुहोस्!";
+        statusEl.textContent = T("कृपया पहिले निमन्त्रित परिवारको नाम लेख्नुहोस्!");
         statusEl.classList.remove("hidden");
         return;
       }
@@ -1408,7 +1520,7 @@
         canvas.toBlob(
           (blob) => {
             if (!blob) {
-              statusEl.textContent = "कार्ड तयार गर्न सकिएन — कृपया पुनः प्रयास गर्नुहोस्।";
+              statusEl.textContent = T("कार्ड तयार गर्न सकिएन — कृपया पुनः प्रयास गर्नुहोस्।");
               statusEl.classList.remove("hidden");
               return;
             }
@@ -1445,7 +1557,7 @@
               a.remove();
             }
 
-            statusEl.textContent = `"${rawName}" परिवारको चुलैनिम्तो कार्ड तयार भयो!`;
+            statusEl.textContent = T('"{name}" परिवारको चुलैनिम्तो कार्ड तयार भयो!', { name: rawName });
             statusEl.classList.remove("hidden");
             launchConfetti();
           },
@@ -1453,7 +1565,7 @@
           0.95
         );
       } catch (err) {
-        statusEl.textContent = "कार्ड डाउनलोड हुन सकेन — कृपया पुनः प्रयास गर्नुहोस्।";
+        statusEl.textContent = T("कार्ड डाउनलोड हुन सकेन — कृपया पुनः प्रयास गर्नुहोस्।");
         statusEl.classList.remove("hidden");
       }
     });
@@ -1479,12 +1591,12 @@
       const fullAddr = `${cfg.feastVenue.name}, ${cfg.feastVenue.address}`;
       try {
         await navigator.clipboard.writeText(fullAddr);
-        btn.textContent = "कपी भयो ✓";
+        btn.textContent = T("कपी भयो ✓");
       } catch (_) {
         btn.textContent = cfg.feastVenue.address;
       }
       setTimeout(() => {
-        btn.textContent = "ठेगाना कपी";
+        btn.textContent = T("ठेगाना कपी");
       }, 2200);
     });
   }
@@ -1598,16 +1710,15 @@
   // BOOTSTRAP
   // --------------------------------------------------------------------------
   document.addEventListener("DOMContentLoaded", () => {
-    hydrateContent();
     initDoors();
     initScrollAndObservers();
     initFeastVenueMap();
     initCopyAddress();
     initCalendarDownload();
-    updateTimers();
     setInterval(updateTimers, 1000);
     initMemoryWall();
     initPersonalizedDownload();
+    initLanguageSwitch();
     initAmbientPetals();
   });
 })();

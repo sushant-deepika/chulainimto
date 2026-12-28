@@ -27,6 +27,12 @@ Everything guests read lives in `config.js`:
 - `memoryWall.uploadWebhookUrl` — the same Google Apps Script as the other two sites, so
   all three share one memory wall (see `google-apps-script.gs`).
 
+## Languages
+
+Guests switch between नेपाली and English at the top right; the choice is remembered on
+their phone. Nepali details are in `config.js` and their English versions in its `en` part:
+change both together. `lang.js` holds the English for buttons and labels.
+
 ## Changing the styling
 
 Tailwind classes are compiled into `tailwind.css`. After adding or changing classes in

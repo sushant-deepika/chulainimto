@@ -29,8 +29,8 @@ window.WEDDING_CONFIG = {
       heading: "वर पक्ष",
       familyName: "श्रेष्ठ परिवार",
       grandparents: "",
-      parents: "श्री पुष्पराज श्रेष्ठका सुपुत्र",
-      residence: "बलम्बु, चन्द्रागिरि",
+      parents: "श्री पुष्पराज र श्रीमती शान्ति श्रेष्ठका सुपुत्र",
+      residence: "कालापानी, बलम्बु, चन्द्रागिरि-१२",
     },
     bride: {
       heading: "वधू पक्ष",
@@ -105,5 +105,64 @@ window.WEDDING_CONFIG = {
   // 8. Audio Settings
   audio: {
     src: "audio.mp3",
+  },
+
+  // 9. English wording for the नेपाली / English switch. When you change a name,
+  //    date, time or place above, change it here too. Anything left out here
+  //    shows the Nepali text. Button and label wording is in lang.js.
+  en: {
+    pageTitle: "Sushant & Deepika — Wedding Feast • Family Invitation",
+    couple: {
+      groomFirstName: "Sushant",
+      groomFullName: "Sushant Shrestha",
+      brideFirstName: "Deepika",
+      brideFullName: "Deepika Shikhrakar",
+      monogram: "S & D",
+      auspiciousHeader: "|| Shree Ganeshaya Namah ||",
+      ceremonyTitleDevanagari: "Wedding Feast • Family Invitation",
+      invitationVerse:
+        "With the blessings of our parents, elders and ancestors, we warmly invite you and your entire family to grace the wedding feast celebrating the marriage of Sushant and Deepika.",
+    },
+    families: {
+      groom: {
+        heading: "Groom's Family",
+        familyName: "Shrestha Family",
+        parents: "Son of Mr. Pushparaj and Mrs. Shanti Shrestha",
+        residence: "Kalapani, Balambu, Chandragiri-12",
+      },
+      bride: {
+        heading: "Bride's Family",
+        familyName: "Shikhrakar Family",
+        parents: "Daughter of Mr. Drabya Ratna and Mrs. Laxmi Kamal Shikhrakar",
+        residence: "New Road, Kathmandu",
+      },
+    },
+    feastDay: {
+      badge: "Wedding Feast",
+      bikramSambat: "6 Magh 2083",
+      gregorianDate: "20 January 2027",
+      dayOfWeek: "Wednesday",
+      time: "5:00 PM onwards",
+    },
+    feastVenue: {
+      name: "Majestic Grand",
+      subVenue: "Wedding feast venue",
+      address: "Ekantakuna, Lalitpur",
+    },
+    countdown: {
+      sanskritQuote: "Saptapadi — Sakha Saptapada Bhava",
+      translation: "With seven sacred steps, a lifetime of friendship, strength and devotion.",
+    },
+    memoryWall: {
+      heading: "Unforgettable Memories",
+      subtitle: "Share a fun old photo with the bride or groom, or send your wishes now!",
+    },
+    downloadCard: {
+      headerLabel: "Cordially Invited with Family",
+      recipientSuffix: "with Family",
+      defaultRecipient: "Our Respected Guest with Family",
+      attendanceLine: "We look forward to the honour of your family's presence",
+      footerNote: "With regards: the Shrestha and Shikhrakar families",
+    },
   },
 };

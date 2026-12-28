@@ -194,6 +194,12 @@
         </div>
       </div>
 
+      <!-- Language switch (after the doors in the markup, so CSS can lift it above them) -->
+      <div class="lang-switch" role="group" aria-label="भाषा छान्नुहोस्">
+        <button type="button" class="lang-btn" data-lang="ne" lang="ne" aria-pressed="true">नेपाली</button>
+        <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false">English</button>
+      </div>
+
       <!-- =====================================================================
            MAIN SCROLL-SNAP INVITATION CONTAINER (6 CURATED PAGES)
            ===================================================================== -->
@@ -364,6 +370,25 @@
             </div>
 
             <div class="reveal-up reveal-delay-1 my-auto w-full space-y-2">
+              <!-- Mandatory: decides the title before the name (श्री / श्रीमती / तथा परिवार) -->
+              <div id="recipient-type" class="recipient-type text-left" role="radiogroup" aria-labelledby="recipient-type-label">
+                <p id="recipient-type-label" class="font-devanagari mb-1 text-[11px] font-bold text-charcoal/85">कसका लागि निमन्त्रणा? <span class="text-crimson">*</span></p>
+                <div class="grid grid-cols-3 gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="recipientType" value="male" required class="peer sr-only" />
+                    <div class="font-devanagari rounded-xl border border-gold/50 bg-ivory py-1.5 text-center text-[11.5px] font-semibold text-charcoal transition peer-checked:border-crimson peer-checked:bg-crimson peer-checked:text-ivoryLight peer-checked:shadow-sm">पुरुष</div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="recipientType" value="female" required class="peer sr-only" />
+                    <div class="font-devanagari rounded-xl border border-gold/50 bg-ivory py-1.5 text-center text-[11.5px] font-semibold text-charcoal transition peer-checked:border-crimson peer-checked:bg-crimson peer-checked:text-ivoryLight peer-checked:shadow-sm">महिला</div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="recipientType" value="couple" required class="peer sr-only" />
+                    <div class="font-devanagari rounded-xl border border-gold/50 bg-ivory py-1.5 text-center text-[11.5px] font-semibold text-charcoal transition peer-checked:border-crimson peer-checked:bg-crimson peer-checked:text-ivoryLight peer-checked:shadow-sm">दम्पती</div>
+                  </label>
+                </div>
+              </div>
+
               <div class="text-left">
                 <label for="recipient-name-input" class="font-devanagari block text-[11px] font-bold text-charcoal/85">
                   निमन्त्रित परिवारको नाम लेख्नुहोस् <span class="font-medium text-charcoal/60">(“सपरिवार” आफैं थपिन्छ)</span>
@@ -372,7 +397,7 @@
                   id="recipient-name-input"
                   type="text"
                   maxlength="46"
-                  placeholder="जस्तै: श्री राजेश तुलाधर"
+                  placeholder="जस्तै: राजेश तुलाधर"
                   class="font-devanagari mt-1 w-full rounded-xl border border-gold/65 bg-ivoryLight px-3 py-1.5 text-xs font-medium text-charcoal placeholder-charcoal/40 focus:border-crimson focus:outline-none"
                 />
               </div>
@@ -627,6 +652,7 @@
 
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="config.js"></script>
+  <script src="lang.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
