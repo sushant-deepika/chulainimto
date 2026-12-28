@@ -92,7 +92,7 @@ window.WEDDING_CONFIG = {
 
   // 7. Personalized JPEG Invitation Card Download Settings
   //    चुलैनिम्तो: the whole household is invited. recipientSuffix is added
-  //    after the name typed on the card unless the name already says परिवार.
+  //    after the name typed on the card, except for couples or if it already says परिवार.
   downloadCard: {
     headerLabel: "चुलैनिम्तो • सादर निमन्त्रणा",
     recipientSuffix: "सपरिवार",

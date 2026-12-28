@@ -1255,7 +1255,7 @@
       const f = cfg.feastDay;
       const v = cfg.feastVenue;
       const typedName = recipientLine(rawRecipient || "");
-      const suffix = dc.recipientSuffix || "";
+      const suffix = selectedType() === "couple" ? "" : dc.recipientSuffix || ""; // couples: title and name only
       const recipient = !typedName
         ? dc.defaultRecipient || T("आदरणीय अतिथि तथा परिवारजन")
         : suffix && !SAYS_FAMILY.test(typedName)
@@ -1461,6 +1461,7 @@
     input.addEventListener("input", () => drawCard(input.value));
     typeGroup.addEventListener("change", () => {
       typeGroup.classList.remove("is-missing");
+      $("recipient-suffix-hint").classList.toggle("hidden", selectedType() === "couple");
       statusEl.classList.add("hidden");
       drawCard(input.value);
     });
