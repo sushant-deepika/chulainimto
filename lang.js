@@ -87,7 +87,7 @@ window.WEDDING_STRINGS_EN = {
   // Words drawn on the card
   "श्री {name}": "Mr. {name}",
   "श्रीमती {name}": "Mrs. {name}",
-  "श्री {name} तथा परिवार": "Mr. {name} & Family",
+  "श्रीमान्/श्रीमती {name}": "Mr. & Mrs. {name}",
   "आदरणीय अतिथि तथा परिवारजन": "Our Respected Guest & Family",
   "सादर निमन्त्रणा": "Cordially Invited",
   "तपाईंको गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं": "We look forward to the honour of your presence",

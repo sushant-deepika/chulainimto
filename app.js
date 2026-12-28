@@ -1159,15 +1159,15 @@
     const selectedType = () => typeGroup.querySelector("input:checked")?.value || "";
 
     // "राजेश तुलाधर" + male -> "श्री राजेश तुलाधर". A title the guest typed is not doubled.
-    const TITLES = { male: "श्री {name}", female: "श्रीमती {name}", couple: "श्री {name} तथा परिवार" };
-    const TYPED_TITLE = /^(?:श्रीमती|श्रीमान्|सुश्री|श्री|shrimati|shreemati|srimati|shree|shri|mrs|mr|ms)\.?\s+/i;
+    const TITLES = { male: "श्री {name}", female: "श्रीमती {name}", couple: "श्रीमान्/श्रीमती {name}" };
+    const TYPED_TITLE = /^(?:(?:श्रीमती|श्रीमान्|सुश्री|श्री|shrimati|shreemati|srimati|shriman|sriman|shree|shri|mrs|mr|ms)\.?(?:\s*[\/&]\s*|\s+(?:(?:तथा|र|and)\s+)?))+/i;
     const SAYS_FAMILY = /परिवार|family/i;
     function recipientLine(rawName) {
       const typed = rawName.trim();
       const type = selectedType();
       if (!typed || !type) return typed;
       const name = typed.replace(TYPED_TITLE, "");
-      return T(TITLES[type === "couple" && SAYS_FAMILY.test(name) ? "male" : type], { name });
+      return T(TITLES[type], { name });
     }
 
     const portraitImg = new Image();

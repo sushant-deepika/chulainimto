@@ -30,7 +30,7 @@ window.WEDDING_CONFIG = {
       familyName: "श्रेष्ठ परिवार",
       grandparents: "",
       parents: "श्री पुष्पराज र श्रीमती शान्ति श्रेष्ठका सुपुत्र",
-      residence: "कालापानी, बलम्बु, चन्द्रागिरि-१२",
+      residence: "चन्द्रागिरि-१२, बलम्बु, कालापानी",
     },
     bride: {
       heading: "वधू पक्ष",
@@ -128,7 +128,7 @@ window.WEDDING_CONFIG = {
         heading: "Groom's Family",
         familyName: "Shrestha Family",
         parents: "Son of Mr. Pushparaj and Mrs. Shanti Shrestha",
-        residence: "Kalapani, Balambu, Chandragiri-12",
+        residence: "Chandragiri-12, Balambu, Kalapani",
       },
       bride: {
         heading: "Bride's Family",
