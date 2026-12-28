@@ -1453,7 +1453,7 @@
 
       // Closing lines
       ctx.fillStyle = INK;
-      fitText(dc.attendanceLine || T("तपाईंको गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं"), mid, 1386, W - 220, 24, ["600", BODY]);
+      fitText((selectedType() !== "couple" && dc.attendanceLine) || T("तपाईंको गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं"), mid, 1386, W - 220, 24, ["600", BODY]);
       ctx.fillStyle = BROWN;
       fitText(dc.footerNote, mid, 1422, W - 220, 22, ["600", BODY]);
     }
