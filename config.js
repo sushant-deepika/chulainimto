@@ -12,7 +12,7 @@ window.WEDDING_CONFIG = {
     groomFullName: "सुशान्त श्रेष्ठ",
     brideFirstName: "दीपिका",
     brideFirstNameEn: "Deepika",
-    brideFullName: "दीपिका शिख्रकार",
+    brideFullName: "दीपिका शिख्राकार",
     monogram: "सु र दी",
     monogramEn: "S & D",
     auspiciousHeader: "|| श्री गणेशाय नमः ||",
@@ -34,10 +34,10 @@ window.WEDDING_CONFIG = {
     },
     bride: {
       heading: "वधू पक्ष",
-      familyName: "शिख्रकार परिवार",
+      familyName: "शिख्राकार परिवार",
       grandparents: "",
-      parents: "श्री द्रव्यरत्न र श्रीमती लक्ष्मीकमल शिख्रकारकी सुपुत्री",
-      residence: "बसन्तपुर, काठमाडौँ",
+      parents: "श्री द्रव्यरत्न र श्रीमती लक्ष्मीकमल शिख्राकारकी सुपुत्री",
+      residence: "न्यूरोड, काठमाडौँ",
     },
   },
 
@@ -98,7 +98,7 @@ window.WEDDING_CONFIG = {
     recipientSuffix: "सपरिवार",
     defaultRecipient: "आदरणीय अतिथि सपरिवार",
     attendanceLine: "तपाईंको सपरिवार गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं",
-    footerNote: "प्रार्थी: समस्त श्रेष्ठ तथा शिख्रकार परिवार",
+    footerNote: "प्रार्थी: समस्त श्रेष्ठ तथा शिख्राकार परिवार",
     filePrefix: "Sushant-Deepika-Chulainimto",
   },
 
