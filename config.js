@@ -94,6 +94,7 @@ window.WEDDING_CONFIG = {
   //    चुलैनिम्तो: the whole household is invited. recipientSuffix is added
   //    after the name typed on the card, except for couples or if it already says परिवार.
   downloadCard: {
+    coupleTitle: "शुभ विवाह प्रीति भोज निमन्त्रणा", // card heading when Couple is chosen
     headerLabel: "चुलैनिम्तो • सादर निमन्त्रणा",
     recipientSuffix: "सपरिवार",
     defaultRecipient: "आदरणीय अतिथि सपरिवार",
@@ -158,6 +159,7 @@ window.WEDDING_CONFIG = {
       subtitle: "Share a fun old photo with the bride or groom, or send your wishes now!",
     },
     downloadCard: {
+      coupleTitle: "Wedding Feast Invitation",
       headerLabel: "Cordially Invited with Family",
       recipientSuffix: "with Family",
       defaultRecipient: "Our Respected Guest with Family",

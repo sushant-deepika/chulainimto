@@ -1255,7 +1255,8 @@
       const f = cfg.feastDay;
       const v = cfg.feastVenue;
       const typedName = recipientLine(rawRecipient || "");
-      const suffix = selectedType() === "couple" ? "" : dc.recipientSuffix || ""; // couples: title and name only
+      const isCouple = selectedType() === "couple"; // couple cards carry no family wording
+      const suffix = isCouple ? "" : dc.recipientSuffix || "";
       const recipient = !typedName
         ? dc.defaultRecipient || T("आदरणीय अतिथि तथा परिवारजन")
         : suffix && !SAYS_FAMILY.test(typedName)
@@ -1305,7 +1306,7 @@
       ctx.fillStyle = FOIL;
       fitText(cfg.couple.auspiciousHeader, mid, 100, 600, 27, ["600", BODY]);
       ctx.fillStyle = "#FFF3CC";
-      fitText(cfg.couple.ceremonyTitleDevanagari, mid, 168, W - 200, 52, ["800", TITLE]);
+      fitText((isCouple && dc.coupleTitle) || cfg.couple.ceremonyTitleDevanagari, mid, 168, W - 200, 52, ["800", TITLE]);
 
       // Couple photo in a gold arch
       const archW = 540;
@@ -1379,7 +1380,7 @@
 
       // Guest name on a gold rule, like a handwritten line
       ctx.fillStyle = BROWN;
-      fitText(dc.headerLabel || T("सादर निमन्त्रणा"), mid, 974, 700, 25, ["600", BODY]);
+      fitText((!isCouple && dc.headerLabel) || T("सादर निमन्त्रणा"), mid, 974, 700, 25, ["600", BODY]);
       ctx.fillStyle = INK;
       fitText(recipient, mid, 1031, W - 260, 50, ["700", BODY]);
       drawHairlineDivider(mid, 1054, 380);
@@ -1453,7 +1454,7 @@
 
       // Closing lines
       ctx.fillStyle = INK;
-      fitText((selectedType() !== "couple" && dc.attendanceLine) || T("तपाईंको गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं"), mid, 1386, W - 220, 24, ["600", BODY]);
+      fitText((!isCouple && dc.attendanceLine) || T("तपाईंको गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं"), mid, 1386, W - 220, 24, ["600", BODY]);
       ctx.fillStyle = BROWN;
       fitText(dc.footerNote, mid, 1422, W - 220, 22, ["600", BODY]);
     }
@@ -1558,7 +1559,12 @@
               a.remove();
             }
 
-            statusEl.textContent = T('"{name}" परिवारको चुलैनिम्तो कार्ड तयार भयो!', { name: rawName });
+            statusEl.textContent = T(
+              selectedType() === "couple"
+                ? '"{name}" को नामसहित निमन्त्रणा कार्ड तयार भयो!'
+                : '"{name}" परिवारको चुलैनिम्तो कार्ड तयार भयो!',
+              { name: rawName }
+            );
             statusEl.classList.remove("hidden");
             launchConfetti();
           },
