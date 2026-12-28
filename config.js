@@ -1,4 +1,4 @@
-﻿/**
+/**
  * ============================================================================
  * HINDU & NEWARI DIGITAL WEDDING INVITATION — CONFIGURATION FILE
  * ============================================================================
@@ -95,6 +95,8 @@ window.WEDDING_CONFIG = {
   //    after the name typed on the card, except for couples or if it already says परिवार.
   downloadCard: {
     coupleTitle: "शुभ विवाह प्रीति भोज निमन्त्रणा", // card heading when Couple is chosen
+    coupleVerse: // message on the card when Couple is chosen
+      "आदरणीय बुवाआमा, मान्यजन तथा पितृहरूको आशीर्वादले सुशान्त र दीपिकाको शुभ विवाहको पावन उपलक्ष्यमा आयोजित प्रीति भोज समारोहमा यहाँलाई हार्दिक स्वागत गर्दछौं।",
     headerLabel: "चुलैनिम्तो • सादर निमन्त्रणा",
     recipientSuffix: "सपरिवार",
     defaultRecipient: "आदरणीय अतिथि सपरिवार",
@@ -160,6 +162,8 @@ window.WEDDING_CONFIG = {
     },
     downloadCard: {
       coupleTitle: "Wedding Feast Invitation",
+      coupleVerse:
+        "Blessed by our parents, elders, and ancestors, we warmly welcome you to the wedding feast on the auspicious marriage of Sushant and Deepika.",
       headerLabel: "Cordially Invited with Family",
       recipientSuffix: "with Family",
       defaultRecipient: "Our Respected Guest with Family",

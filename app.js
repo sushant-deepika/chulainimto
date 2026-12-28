@@ -35,6 +35,9 @@
   const localDigits = (num) => (lang === "en" ? String(num) : toNepaliDigits(num));
   const coupleNames = () => `${cfg.couple.groomFirstName} ${T("र")} ${cfg.couple.brideFirstName}`;
 
+  // Keeps house and ward numbers together: "Chandragiri-12" never splits across lines.
+  const keepNumbers = (text) => text.replace(/-(?=[\d०-९])/g, "-\u2060");
+
   // Copy of the Nepali settings with the English values laid over them.
   function mergeConfig(base, over) {
     const merged = { ...base };
@@ -141,7 +144,7 @@
     $("groom-family-name").textContent = cfg.families.groom.familyName;
     $("groom-grandparents").textContent = cfg.families.groom.grandparents || "";
     $("groom-grandparents").classList.toggle("hidden", !cfg.families.groom.grandparents);
-    const familyLine = (fam) => (fam.parents ? `${fam.parents} (${fam.residence})` : fam.residence);
+    const familyLine = (fam) => keepNumbers(fam.parents ? `${fam.parents} (${fam.residence})` : fam.residence);
     $("groom-parents").textContent = familyLine(cfg.families.groom);
 
     $("bride-family-heading").textContent = cfg.families.bride.heading;
@@ -1171,81 +1174,54 @@
       return T(TITLES[type], { name });
     }
 
-    const portraitImg = new Image();
-    let portraitLoaded = false;
-    portraitImg.onload = () => {
-      portraitLoaded = true;
-      drawCard(input.value);
-    };
-    portraitImg.src = cfg.couple.portraitImage;
+    // Artwork taken from the family's printed card: damask ground, Ganesha, scroll and knotted shawl.
+    const art = {};
+    const artReady = Promise.all(["damask-pearl", "ganesha", "divider", "knot"].map((name) => new Promise((done) => {
+      const img = new Image();
+      img.onload = () => { art[name] = img; done(); };
+      img.onerror = done;
+      img.src = `assets/${name}.png`;
+    })));
+    artReady.then(() => drawCard(input.value));
 
-    function drawHairlineDivider(centerX, y, halfWidth) {
-      const grad = ctx.createLinearGradient(centerX - halfWidth, y, centerX + halfWidth, y);
-      grad.addColorStop(0, "rgba(197, 155, 39, 0)");
-      grad.addColorStop(0.5, "rgba(197, 155, 39, 0.95)");
-      grad.addColorStop(1, "rgba(197, 155, 39, 0)");
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(centerX - halfWidth, y);
-      ctx.lineTo(centerX + halfWidth, y);
-      ctx.stroke();
+    // Waits for artwork and fonts (4 seconds at most) so a quick tap never saves a half-drawn card.
+    function cardReady() {
+      const fonts = document.fonts && document.fonts.load
+        ? ["400 40px 'Pinyon Script'", "500 40px Alegreya", "italic 500 40px Alegreya", "700 40px Alegreya"].map((f) => document.fonts.load(f))
+          .concat(["700 40px Laila", "800 40px Martel", "600 40px 'Noto Serif Devanagari'"].map((f) => document.fonts.load(f, "सुशान्त")))
+        : [];
+      return Promise.race([
+        Promise.all([artReady, ...fonts]).catch(() => {}),
+        new Promise((done) => setTimeout(done, 4000)),
+      ]);
     }
 
     // Draws centred text, stepping the size down until it fits the given width.
-    function fitText(text, x, y, maxWidth, size, font) {
+    function fitText(text, x, y, maxWidth, size, [style, family]) {
       let px = size;
-      const [weight, family] = font;
       do {
-        ctx.font = `${weight} ${px}px ${family}`;
+        ctx.font = `${style} ${px}px ${family}`;
         px -= 2;
       } while (ctx.measureText(text).width > maxWidth && px >= size * 0.55);
       ctx.fillText(text, x, y, maxWidth);
     }
 
-    function archPath(cx, top, w, h) {
-      const r = w / 2;
-      ctx.beginPath();
-      ctx.moveTo(cx - r, top + h);
-      ctx.lineTo(cx - r, top + r);
-      ctx.arc(cx, top + r, r, Math.PI, 0, false);
-      ctx.lineTo(cx + r, top + h);
-    }
-
-    // Ivory lower panel whose top edge rises to a temple-arch point in the middle.
-    function panelPath(W, inset) {
-      const L = 62 + inset, R = W - 62 - inset, B = 1450 - inset;
-      const side = 846 + inset, peak = 742 + inset * 1.3;
-      ctx.beginPath();
-      ctx.moveTo(L, side);
-      ctx.bezierCurveTo(L + 230, side, W / 2 - 130, side - 26, W / 2, peak);
-      ctx.bezierCurveTo(W / 2 + 130, side - 26, R - 230, side, R, side);
-      ctx.lineTo(R, B - 24);
-      ctx.quadraticCurveTo(R, B, R - 24, B);
-      ctx.lineTo(L + 24, B);
-      ctx.quadraticCurveTo(L, B, L, B - 24);
-      ctx.closePath();
-    }
-
-    function drawPetalRing(cx, cy, count, inner, outer, halfWidth) {
-      for (let k = 0; k < count; k += 1) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate((k * Math.PI * 2) / count);
-        ctx.beginPath();
-        ctx.moveTo(0, -inner);
-        ctx.quadraticCurveTo(-halfWidth, -(inner + outer) / 2, 0, -outer);
-        ctx.quadraticCurveTo(halfWidth, -(inner + outer) / 2, 0, -inner);
-        ctx.stroke();
-        ctx.restore();
+    // Breaks text into lines of similar length, so no single word is left at the end.
+    function wrapText(text, maxWidth, size, [style, family]) {
+      ctx.font = `${style} ${size}px ${family}`;
+      const breakAt = (width) => text.split(" ").reduce((lines, word) => {
+        const joined = `${lines[lines.length - 1]} ${word}`.trim();
+        if (ctx.measureText(joined).width <= width) lines[lines.length - 1] = joined;
+        else lines.push(word);
+        return lines;
+      }, [""]).filter(Boolean);
+      let best = breakAt(maxWidth);
+      for (let width = maxWidth - 20; width > maxWidth * 0.4; width -= 20) {
+        const next = breakAt(width);
+        if (next.length > best.length || next.some((l) => ctx.measureText(l).width > width)) break;
+        best = next;
       }
-    }
-
-    function drawLine(x1, y1, x2, y2) {
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
+      return best;
     }
 
     function drawCard(rawRecipient) {
@@ -1255,6 +1231,8 @@
       const dc = cfg.downloadCard;
       const f = cfg.feastDay;
       const v = cfg.feastVenue;
+      const j = cfg.jantiDay;
+      const en = lang === "en";
       const typedName = recipientLine(rawRecipient || "");
       const isCouple = selectedType() === "couple"; // couple cards carry no family wording
       const suffix = isCouple ? "" : dc.recipientSuffix || "";
@@ -1264,200 +1242,126 @@
           ? `${typedName} ${suffix}`
           : typedName;
 
-      const CRIMSON = "#8B0000";
-      const GOLD = "#C59B27";
-      const FOIL = "#E9C66B";
-      const INK = "#2B1818";
-      const BROWN = "#74551C";
-      const TITLE = "'Martel', 'Noto Serif Devanagari', serif";
-      const NAMES = "'Laila', 'Noto Serif Devanagari', serif";
-      const BODY = "'Noto Serif Devanagari', serif";
+      const MAROON = "#7A1226";
+      const INK = "#4A1A22";
+      const BRONZE = "#80601F";
+      const NAMES = en ? ["400", "'Pinyon Script', 'Laila', cursive"] : ["700", "'Laila', 'Noto Serif Devanagari', serif"];
+      const TITLE = en ? ["700", "Alegreya, 'Martel', serif"] : ["800", "'Martel', 'Noto Serif Devanagari', serif"];
+      const BODY = [en ? "500" : "600", "Alegreya, 'Noto Serif Devanagari', serif"];
+      const BOLD = ["700", "Alegreya, 'Noto Serif Devanagari', serif"];
+      const FLOW = [en ? "italic 500" : "600", "Alegreya, 'Noto Serif Devanagari', serif"];
 
-      ctx.textAlign = "center";
-
-      // Crimson ground with a gold lotus mandala behind the photo
-      const ground = ctx.createRadialGradient(mid, 500, 80, mid, 640, 1050);
-      ground.addColorStop(0, "#9C1212");
-      ground.addColorStop(0.55, "#6F0606");
-      ground.addColorStop(1, "#430202");
-      ctx.fillStyle = ground;
+      // Pearl ground with the damask, quieter in the middle where the words sit
+      const pearl = ctx.createLinearGradient(0, 0, W, H);
+      pearl.addColorStop(0, "#EFEBE4");
+      pearl.addColorStop(0.45, "#FBF7EC");
+      pearl.addColorStop(1, "#F3EAD6");
+      ctx.fillStyle = pearl;
       ctx.fillRect(0, 0, W, H);
-
-      ctx.save();
-      // Keep the mandala inside the border and clear of the heading
-      ctx.beginPath();
-      ctx.rect(38, 204, W - 76, H - 242);
-      ctx.clip();
-      ctx.strokeStyle = "rgba(233, 198, 107, 0.34)";
-      ctx.lineWidth = 2;
-      drawPetalRing(mid, 520, 28, 300, 420, 46);
-      ctx.strokeStyle = "rgba(233, 198, 107, 0.2)";
-      drawPetalRing(mid, 520, 28, 420, 560, 62);
-      ctx.restore();
-
-      // Double gold border
-      ctx.strokeStyle = GOLD;
-      ctx.lineWidth = 4;
-      ctx.strokeRect(26, 26, W - 52, H - 52);
-      ctx.strokeStyle = "rgba(233, 198, 107, 0.6)";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(38, 38, W - 76, H - 76);
-
-      // Heading
-      ctx.fillStyle = FOIL;
-      fitText(cfg.couple.auspiciousHeader, mid, 100, 600, 27, ["600", BODY]);
-      ctx.fillStyle = "#FFF3CC";
-      fitText((isCouple && dc.coupleTitle) || cfg.couple.ceremonyTitleDevanagari, mid, 168, W - 200, 52, ["800", TITLE]);
-
-      // Couple photo in a gold arch
-      const archW = 540;
-      const archTop = 216;
-      const archH = 640;
-      ctx.save();
-      ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
-      ctx.shadowBlur = 36;
-      ctx.shadowOffsetY = 10;
-      archPath(mid, archTop, archW, archH);
-      ctx.fillStyle = "#F3E9D8";
-      ctx.fill();
-      ctx.restore();
-      if (portraitLoaded) {
-        ctx.save();
-        archPath(mid, archTop, archW, archH);
-        ctx.clip();
-        const scale = Math.max(archW / portraitImg.width, archH / portraitImg.height);
-        const dw = portraitImg.width * scale;
-        ctx.drawImage(portraitImg, mid - dw / 2, archTop, dw, portraitImg.height * scale);
-        ctx.restore();
+      if (art["damask-pearl"]) {
+        for (let y = -90; y < H; y += 405) {
+          for (let x = 0; x < W; x += 270) ctx.drawImage(art["damask-pearl"], x, y, 270, 405);
+        }
       }
-      ctx.strokeStyle = FOIL;
-      ctx.lineWidth = 7;
-      archPath(mid, archTop, archW, archH);
-      ctx.stroke();
-      ctx.strokeStyle = GOLD;
-      ctx.lineWidth = 2;
-      archPath(mid, archTop - 14, archW + 28, archH);
-      ctx.stroke();
-
-      // Ivory panel
       ctx.save();
-      ctx.shadowColor = "rgba(30, 0, 0, 0.45)";
-      ctx.shadowBlur = 26;
-      ctx.shadowOffsetY = -4;
-      panelPath(W, 0);
-      ctx.fillStyle = "#FFFBF2";
-      ctx.fill();
+      ctx.translate(mid, H / 2);
+      ctx.scale(1, H / W);
+      const veil = ctx.createRadialGradient(0, 0, W * 0.28, 0, 0, W * 0.62);
+      veil.addColorStop(0, "rgba(251, 247, 236, 0.82)");
+      veil.addColorStop(1, "rgba(251, 247, 236, 0.1)");
+      ctx.fillStyle = veil;
+      ctx.fillRect(-mid, -mid, W, W);
       ctx.restore();
-      ctx.strokeStyle = GOLD;
-      ctx.lineWidth = 4;
-      panelPath(W, 0);
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(139, 0, 0, 0.4)";
-      ctx.lineWidth = 1.5;
-      panelPath(W, 12);
-      ctx.stroke();
+      ctx.strokeStyle = "rgba(150, 116, 42, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(30, 30, W - 60, H - 60);
 
-      // Lotus on the point of the panel
-      ctx.fillStyle = GOLD;
-      [-0.95, -0.5, 0, 0.5, 0.95].forEach((angle) => {
-        ctx.save();
-        ctx.translate(mid, 812);
-        ctx.rotate(angle);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(-9, -16, 0, -32);
-        ctx.quadraticCurveTo(9, -16, 0, 0);
-        ctx.fill();
-        ctx.restore();
+      // The card is a list of blocks; the gaps between them stretch to fill the height.
+      ctx.textAlign = "center";
+      const blocks = [];
+      const add = (gap, h, draw) => blocks.push({ gap, h, draw });
+      const line = (gap, text, size, font, color, width = W - 200) => {
+        if (!text) return;
+        add(gap, size * 1.22, (y) => {
+          ctx.fillStyle = color;
+          fitText(text, mid, y + size * 0.95, width, size, font);
+        });
+      };
+      const image = (gap, name, w, h) => add(gap, h, (y) => {
+        if (art[name]) ctx.drawImage(art[name], mid - w / 2, y, w, h);
       });
 
-      // Names
-      const nameGrad = ctx.createLinearGradient(240, 840, 840, 910);
-      nameGrad.addColorStop(0, "#6D0000");
-      nameGrad.addColorStop(0.5, "#A61717");
-      nameGrad.addColorStop(1, "#6D0000");
-      ctx.fillStyle = nameGrad;
-      fitText(`${cfg.couple.groomFirstName}  ${T("र")}  ${cfg.couple.brideFirstName}`, mid, 918, W - 260, 80, ["700", NAMES]);
+      image(0, "ganesha", j ? 118 : 136, j ? 143 : 165);
+      line(8, cfg.couple.auspiciousHeader, 28, BODY, MAROON);
+      line(10, (isCouple && dc.coupleTitle) || cfg.couple.ceremonyTitleDevanagari, 44, TITLE, MAROON);
 
-      // Guest name on a gold rule, like a handwritten line
-      ctx.fillStyle = BROWN;
-      fitText((!isCouple && dc.headerLabel) || T("सादर निमन्त्रणा"), mid, 974, 700, 25, ["600", BODY]);
-      ctx.fillStyle = INK;
-      fitText(recipient, mid, 1031, W - 260, 50, ["700", BODY]);
-      drawHairlineDivider(mid, 1054, 380);
+      line(20, (!isCouple && dc.headerLabel) || T("सादर निमन्त्रणा"), 28, FLOW, BRONZE);
+      line(4, recipient, en ? 60 : 52, en ? FLOW : BOLD, INK);
 
-      const words = (text) => text.split("•")[0].trim();
-
-      if (cfg.jantiDay) {
-        // Two events side by side
-        const j = cfg.jantiDay;
-        const drawEvent = (cx, ev) => {
-          const colW = 410;
-          ctx.fillStyle = CRIMSON;
-          fitText(ev.label, cx, 1108, colW, 32, ["800", TITLE]);
-          ctx.fillStyle = INK;
-          fitText(ev.date, cx, 1168, colW, 48, ["800", TITLE]);
-          ctx.fillStyle = BROWN;
-          fitText(ev.day, cx, 1206, colW, 23, ["600", BODY]);
-          ctx.fillStyle = CRIMSON;
-          if (ev.time) fitText(ev.time, cx, 1248, colW, 28, ["700", BODY]);
-          ctx.fillStyle = INK;
-          if (ev.place) fitText(ev.place, cx, 1294, colW, 28, ["700", BODY]);
-          ctx.fillStyle = BROWN;
-          if (ev.sub) fitText(ev.sub, cx, 1328, colW, 23, ["500", BODY]);
-        };
-        const comma = (j.place || "").indexOf(",");
-        drawEvent(306, {
-          label: j.badge,
-          date: j.bikramSambat,
-          day: `${words(j.dayOfWeek)} • ${j.gregorianDate}`,
-          time: j.time,
-          place: comma > 0 ? j.place.slice(0, comma).trim() : j.place,
-          sub: comma > 0 ? j.place.slice(comma + 1).trim() : "",
-        });
-        drawEvent(W - 306, {
-          label: T("प्रीति भोज"),
-          date: f.bikramSambat,
-          day: `${words(f.dayOfWeek)} • ${f.gregorianDate}`,
-          time: f.time,
-          place: v.name,
-          sub: v.address,
-        });
-        ctx.strokeStyle = GOLD;
-        ctx.lineWidth = 2;
-        drawLine(mid, 1084, mid, 1326);
-      } else {
-        // One event: weekday | large date | time
-        const [dayNum, month, year] = f.bikramSambat.split(" ");
-        ctx.fillStyle = CRIMSON;
-        fitText(month, mid, 1100, 220, 32, ["700", BODY]);
-        fitText(dayNum, mid, 1190, 220, 98, ["800", TITLE]);
-        fitText(year, mid, 1248, 220, 30, ["700", BODY]);
-
-        const timeWords = f.time.split(" ");
-        const timeTail = timeWords.length > 2 ? timeWords.pop() : "";
-        ctx.strokeStyle = GOLD;
-        ctx.lineWidth = 2;
-        [[264, words(f.dayOfWeek), f.gregorianDate], [W - 264, timeWords.join(" "), timeTail]].forEach(([cx, top, sub]) => {
-          drawLine(cx - 140, 1118, cx + 140, 1118);
-          drawLine(cx - 140, 1218, cx + 140, 1218);
-          ctx.fillStyle = INK;
-          fitText(top, cx, sub ? 1164 : 1180, 280, 36, ["700", BODY]);
-          ctx.fillStyle = BROWN;
-          if (sub) fitText(sub, cx, 1200, 280, 25, ["600", BODY]);
-        });
-
-        ctx.fillStyle = CRIMSON;
-        fitText(v.name, mid, 1304, W - 260, 44, ["800", TITLE]);
+      const verse = (isCouple && dc.coupleVerse) || cfg.couple.invitationVerse;
+      const verseSize = en ? (j ? 29 : 31) : 27;
+      const verseLines = wrapText(verse, W - 230, verseSize, FLOW);
+      const verseStep = verseSize * (en ? 1.3 : 1.55);
+      add(14, verseLines.length * verseStep, (y) => {
         ctx.fillStyle = INK;
-        fitText(v.address, mid, 1340, W - 260, 26, ["600", BODY]);
-      }
+        verseLines.forEach((text, i) => fitText(text, mid, y + verseSize + i * verseStep, W - 200, verseSize, FLOW));
+      });
 
-      // Closing lines
-      ctx.fillStyle = INK;
-      fitText((!isCouple && dc.attendanceLine) || T("तपाईंको गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं"), mid, 1386, W - 220, 24, ["600", BODY]);
-      ctx.fillStyle = BROWN;
-      fitText(dc.footerNote, mid, 1422, W - 220, 22, ["600", BODY]);
+      // Names either side of the knotted shawl, parents underneath
+      const nameSize = en ? 100 : 82;
+      const parentSize = en ? 27 : 24;
+      const parentStep = parentSize * (en ? 1.25 : 1.5);
+      const people = [
+        [285, cfg.couple.groomFirstName, cfg.families.groom.parents],
+        [W - 285, cfg.couple.brideFirstName, cfg.families.bride.parents],
+      ].map(([x, name, parents]) => [x, name, wrapText(parents || "", 370, parentSize, BODY)]);
+      const parentRows = Math.max(...people.map((p) => p[2].length));
+      const nameDrop = nameSize * (en ? 0.32 : 0.24); // room for the tail of the p
+      add(24, nameSize * 0.88 + nameDrop + parentRows * parentStep, (y) => {
+        const base = y + nameSize * 0.86;
+        people.forEach(([x, name, parents]) => {
+          ctx.fillStyle = MAROON;
+          fitText(name, x, base, 400, nameSize, NAMES);
+          ctx.fillStyle = INK;
+          parents.forEach((text, i) => fitText(text, x, base + nameDrop + parentSize + i * parentStep, 400, parentSize, BODY));
+        });
+        if (art.knot) ctx.drawImage(art.knot, mid - 74, base - 58, 148, 103);
+        ctx.fillStyle = BRONZE;
+        fitText(T("र"), mid, base - 32, 100, en ? 50 : 42, BOLD);
+      });
+
+      // One block per event: name, date, time, place
+      const big = j ? 1 : 1.22; // a single event has room for larger type
+      const dateLine = (ev) => (en
+        ? `${ev.gregorianDate}, ${ev.dayOfWeek} (${ev.bikramSambat})`
+        : `${ev.bikramSambat}, ${ev.dayOfWeek} (${ev.gregorianDate})`);
+      const event = (label, ev, place, address) => {
+        image(20, "divider", j ? 450 : 540, j ? 75 : 90);
+        line(4, label, 36 * big, TITLE, MAROON);
+        line(6, dateLine(ev), 37 * big, BOLD, MAROON);
+        line(6, ev.time, 30 * big, BODY, INK);
+        line(4, place, 32 * big, BOLD, INK);
+        line(2, address, 28 * big, BODY, INK);
+      };
+      if (j) {
+        const comma = (j.place || "").indexOf(",");
+        event(j.badge, j, comma > 0 ? j.place.slice(0, comma).trim() : j.place, comma > 0 ? j.place.slice(comma + 1).trim() : "");
+      }
+      event(T("प्रीति भोज"), f, v.name, v.address);
+
+      line(26, (!isCouple && dc.attendanceLine) || T("तपाईंको गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं"), en ? 30 : 26, FLOW, INK);
+      line(6, dc.footerNote, 26, BODY, BRONZE);
+
+      const inner = H - 116;
+      const used = blocks.reduce((sum, b) => sum + b.h, 0);
+      const gaps = blocks.reduce((sum, b) => sum + b.gap, 0);
+      const stretch = Math.max(0, Math.min(2.2, (inner - used) / gaps));
+      let y = 58 + Math.max(0, inner - used - gaps * stretch) / 2;
+      blocks.forEach((b) => {
+        y += b.gap * stretch;
+        b.draw(y);
+        y += b.h;
+      });
     }
 
     input.addEventListener("input", () => drawCard(input.value));
@@ -1499,7 +1403,7 @@
       });
     }
 
-    downloadBtn.addEventListener("click", () => {
+    downloadBtn.addEventListener("click", async () => {
       const rawName = input.value.trim();
       if (!selectedType()) {
         typeGroup.classList.add("is-missing");
@@ -1518,6 +1422,7 @@
       const slug = rawName.trim().replace(/\s+/g, "-").replace(/[\\/:*?"<>|]/g, "") || "Guest";
       const fileName = `${cfg.downloadCard.filePrefix}-${slug}.jpg`;
 
+      await cardReady();
       try {
         drawCard(rawName);
         canvas.toBlob(

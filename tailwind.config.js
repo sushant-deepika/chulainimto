@@ -4,13 +4,13 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ivory: "#FAF6F0",
-        ivoryLight: "#FFFDF9",
-        crimson: "#8B0000",
-        crimsonBright: "#B22222",
-        gold: "#C59B27",
-        goldBright: "#D4AF37",
-        charcoal: "#2B1818",
+        ivory: "#F8F4EA",
+        ivoryLight: "#FFFCF5",
+        crimson: "#7A1226",
+        crimsonBright: "#97203A",
+        gold: "#96742A",
+        goldBright: "#DDBE72",
+        charcoal: "#3A1A1E",
       },
     },
   },
