@@ -370,23 +370,16 @@
             </div>
 
             <div class="reveal-up reveal-delay-1 my-auto w-full space-y-2">
-              <!-- Mandatory: decides the title before the name (श्री / श्रीमती / श्रीमान्/श्रीमती) -->
-              <div id="recipient-type" class="recipient-type text-left" role="radiogroup" aria-labelledby="recipient-type-label">
-                <p id="recipient-type-label" class="font-devanagari mb-1 text-[11px] font-bold text-charcoal/85">कसका लागि निमन्त्रणा? <span class="text-crimson">*</span></p>
-                <div class="grid grid-cols-3 gap-2">
-                  <label class="cursor-pointer">
-                    <input type="radio" name="recipientType" value="male" required class="peer sr-only" />
-                    <div class="font-devanagari rounded-xl border border-gold/50 bg-ivory py-1.5 text-center text-[11.5px] font-semibold text-charcoal transition peer-checked:border-crimson peer-checked:bg-crimson peer-checked:text-ivoryLight peer-checked:shadow-sm">पुरुष</div>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input type="radio" name="recipientType" value="female" required class="peer sr-only" />
-                    <div class="font-devanagari rounded-xl border border-gold/50 bg-ivory py-1.5 text-center text-[11.5px] font-semibold text-charcoal transition peer-checked:border-crimson peer-checked:bg-crimson peer-checked:text-ivoryLight peer-checked:shadow-sm">महिला</div>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input type="radio" name="recipientType" value="couple" required class="peer sr-only" />
-                    <div class="font-devanagari rounded-xl border border-gold/50 bg-ivory py-1.5 text-center text-[11.5px] font-semibold text-charcoal transition peer-checked:border-crimson peer-checked:bg-crimson peer-checked:text-ivoryLight peer-checked:shadow-sm">दम्पती</div>
-                  </label>
-                </div>
+              <!-- Mandatory: decides the title before the name on the card -->
+              <div id="recipient-type" class="recipient-type text-left">
+                <label for="recipient-type-select" class="font-devanagari block text-[11px] font-bold text-charcoal/85">कसका लागि निमन्त्रणा? <span class="text-crimson">*</span></label>
+                <select id="recipient-type-select" required class="font-devanagari mt-1 w-full rounded-xl border border-gold/65 bg-ivoryLight px-3 py-1.5 text-xs font-medium text-charcoal focus:border-crimson focus:outline-none">
+                  <option value="">छान्नुहोस्</option>
+                  <option value="male">पुरुष (श्री)</option>
+                  <option value="married">महिला — विवाहित (श्रीमती)</option>
+                  <option value="unmarried">महिला — अविवाहित (सुश्री)</option>
+                  <option value="couple">दम्पती (श्रीमान्/श्रीमती)</option>
+                </select>
               </div>
 
               <div class="text-left">
@@ -633,7 +626,7 @@
                 तपाईंको सपरिवार गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं
               </p>
               <p class="font-devanagari text-[12px] font-semibold text-goldBright/95">
-                प्रार्थी: समस्त श्रेष्ठ तथा शिख्राकार परिवार
+                प्रार्थी: समस्त श्रेष्ठ परिवार
               </p>
               <button
                 id="replay-doors-btn"

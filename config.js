@@ -18,7 +18,7 @@ window.WEDDING_CONFIG = {
     auspiciousHeader: "|| श्री गणेशाय नमः ||",
     ceremonyTitleDevanagari: "शुभ विवाह प्रीति भोज • चुलैनिम्तो",
     invitationVerse:
-      "आदरणीय बुवाआमा, मान्यजन तथा पितृहरूको आशीर्वादले सुशान्त र दीपिकाको पावन विवाह उपलक्ष्यमा आयोजित प्रीति भोज समारोहमा यहाँको परिवारका सम्पूर्ण सदस्यसहित (चुलैनिम्तो) गरिमामय उपस्थितिको हार्दिक निमन्त्रणा गर्दछौं।",
+      "आदरणीय बुवाआमा, मान्यजन तथा पितृहरूको आशीर्वादले सुशान्त र दीपिकाको पावन शुभ विवाह उपलक्ष्यमा आयोजित प्रीति भोज समारोहमा यहाँको परिवारका सम्पूर्ण सदस्यसहित (चुलैनिम्तो) गरिमामय उपस्थितिको हार्दिक निमन्त्रणा गर्दछौं।",
     portraitImage: "assets/couple-photo.jpg",
     blessingImage: "assets/couple-photo-closing.jpg",
   },
@@ -99,7 +99,7 @@ window.WEDDING_CONFIG = {
     recipientSuffix: "सपरिवार",
     defaultRecipient: "आदरणीय अतिथि सपरिवार",
     attendanceLine: "तपाईंको सपरिवार गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं",
-    footerNote: "प्रार्थी: समस्त श्रेष्ठ तथा शिख्राकार परिवार",
+    footerNote: "प्रार्थी: बलराम श्रेष्ठ तथा चन्द्रमाया श्रेष्ठ",
     filePrefix: "Sushant-Deepika-Chulainimto",
   },
 
@@ -122,7 +122,7 @@ window.WEDDING_CONFIG = {
       auspiciousHeader: "|| Shree Ganeshaya Namah ||",
       ceremonyTitleDevanagari: "Wedding Feast • Family Invitation",
       invitationVerse:
-        "With the blessings of our parents, elders and ancestors, we warmly invite you and your entire family to grace the wedding feast celebrating the marriage of Sushant and Deepika.",
+        "With the blessings of our parents, elders and ancestors, we warmly invite you and your entire family to grace the wedding feast celebrating the auspicious marriage of Sushant and Deepika.",
     },
     families: {
       groom: {
@@ -164,7 +164,7 @@ window.WEDDING_CONFIG = {
       recipientSuffix: "with Family",
       defaultRecipient: "Our Respected Guest with Family",
       attendanceLine: "We look forward to the honour of your family's presence",
-      footerNote: "With regards: the Shrestha and Shikhrakar families",
+      footerNote: "With regards: Balram Shrestha and Chandra Maya Shrestha",
     },
   },
 };

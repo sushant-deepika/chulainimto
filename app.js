@@ -1156,11 +1156,12 @@
     const downloadBtn = $("download-jpeg-btn");
     const statusEl = $("download-status");
     const typeGroup = $("recipient-type");
-    const selectedType = () => typeGroup.querySelector("input:checked")?.value || "";
+    const typeSelect = $("recipient-type-select");
+    const selectedType = () => typeSelect.value;
 
     // "राजेश तुलाधर" + male -> "श्री राजेश तुलाधर". A title the guest typed is not doubled.
-    const TITLES = { male: "श्री {name}", female: "श्रीमती {name}", couple: "श्रीमान्/श्रीमती {name}" };
-    const TYPED_TITLE = /^(?:(?:श्रीमती|श्रीमान्|सुश्री|श्री|shrimati|shreemati|srimati|shriman|sriman|shree|shri|mrs|mr|ms)\.?(?:\s*[\/&]\s*|\s+(?:(?:तथा|र|and)\s+)?))+/i;
+    const TITLES = { male: "श्री {name}", married: "श्रीमती {name}", unmarried: "सुश्री {name}", couple: "श्रीमान्/श्रीमती {name}" };
+    const TYPED_TITLE = /^(?:(?:श्रीमती|श्रीमान्|सुश्री|श्री|shrimati|shreemati|srimati|shriman|sriman|sushree|sushri|shree|shri|mrs|miss|mr|ms)\.?(?:\s*[\/&]\s*|\s+(?:(?:तथा|र|and)\s+)?))+/i;
     const SAYS_FAMILY = /परिवार|family/i;
     function recipientLine(rawName) {
       const typed = rawName.trim();
@@ -1502,8 +1503,8 @@
       const rawName = input.value.trim();
       if (!selectedType()) {
         typeGroup.classList.add("is-missing");
-        typeGroup.querySelector("input").focus();
-        statusEl.textContent = T("कृपया पहिले पुरुष, महिला वा दम्पती छान्नुहोस्!");
+        typeSelect.focus();
+        statusEl.textContent = T("कृपया पहिले कसका लागि निमन्त्रणा हो छान्नुहोस्!");
         statusEl.classList.remove("hidden");
         return;
       }

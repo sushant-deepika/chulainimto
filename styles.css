@@ -764,8 +764,8 @@ body {
 #sec-download .section-frame > .my-auto { margin: 0 0 auto; }
 #sec-download .section-frame > :last-child { margin-top: 0; }
 #sec-download .mx-auto.overflow-hidden.rounded-xl {
-  width: min(232px, calc((100vh - 500px) * 0.714));
-  width: min(232px, calc((100dvh - 500px) * 0.714));
+  width: min(232px, calc((100vh - 510px) * 0.714));
+  width: min(232px, calc((100dvh - 510px) * 0.714));
   min-width: 120px;
 }
 
@@ -1005,9 +1005,12 @@ a.bg-crimson {
 :lang(en) #hero-ceremony-title { letter-spacing: 0.02em; }
 #groom-parents, #bride-parents, #hero-verse, #feast-countdown-pill { text-wrap: balance; }
 
-/* Male / Female / Couple choice above the guest name */
-.recipient-type input:focus-visible + div { outline: 2px solid var(--crimson); outline-offset: 1px; }
-.recipient-type.is-missing input + div { border-color: var(--crimson); }
+/* Dropdown above the guest name: decides the title on the card */
+#recipient-type-select {
+  min-height: 38px;
+  font-size: 16px; /* stops iPhones from zooming the page */
+}
+.recipient-type.is-missing select { border-color: var(--crimson); }
 
 /* Pages that can be taller than a short phone grow and scroll with the main page.
    If they scrolled on their own, they would catch the swipe meant for the next page. */
