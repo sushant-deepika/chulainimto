@@ -764,9 +764,9 @@ body {
 #sec-download .section-frame > .my-auto { margin: 0 0 auto; }
 #sec-download .section-frame > :last-child { margin-top: 0; }
 #sec-download .mx-auto.overflow-hidden.rounded-xl {
-  width: min(232px, calc((100vh - 470px) * 0.714));
-  width: min(232px, calc((100dvh - 470px) * 0.714));
-  min-width: 170px;
+  width: min(232px, calc((100vh - 500px) * 0.714));
+  width: min(232px, calc((100dvh - 500px) * 0.714));
+  min-width: 120px;
 }
 
 /* Primary buttons: lacquered crimson with a gold inner edge */
@@ -1008,6 +1008,20 @@ a.bg-crimson {
 /* Male / Female / Couple choice above the guest name */
 .recipient-type input:focus-visible + div { outline: 2px solid var(--crimson); outline-offset: 1px; }
 .recipient-type.is-missing input + div { border-color: var(--crimson); }
+
+/* Pages that can be taller than a short phone grow and scroll with the main page.
+   If they scrolled on their own, they would catch the swipe meant for the next page. */
+#sec-hero,
+#sec-party,
+#sec-download,
+#sec-closing {
+  height: auto;
+  overflow: visible;
+}
+@media (max-height: 720px) {
+  #sec-download { padding: 38px 22px 20px; }
+  #sec-download .section-frame { gap: 8px; }
+}
 
 /* Phones without dvh support: keep modal images inside the screen */
 @supports not (height: 1dvh) {
