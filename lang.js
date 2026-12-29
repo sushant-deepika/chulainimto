@@ -72,6 +72,7 @@ window.WEDDING_STRINGS_EN = {
   "(“सपरिवार” आफैं थपिन्छ)": "(“with Family” is added automatically)",
   "जस्तै: राजेश तुलाधर": "e.g. Rajesh Tuladhar",
   "निमन्त्रणा कार्ड डाउनलोड गर्नुहोस्": "Download Invitation Card",
+  "डाउनलोड गर्दा यहाँ लेखिएको नाम परिवारलाई पठाइन्छ।": "When you download, the name entered here is shared with the family.",
   "पात्रोमा सेभ गर्नुहोस्": "Save to Calendar",
   "पात्रोमा रिमाइन्डर: २ दिन अघि, १ दिन अघि, निस्कने बेला": "Reminders: 2 days before, 1 day before, time to leave",
   "कृपया पहिले कसका लागि निमन्त्रणा हो छान्नुहोस्!": "Please choose who this invitation is for first!",

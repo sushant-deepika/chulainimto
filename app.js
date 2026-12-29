@@ -1406,6 +1406,28 @@
       });
     }
 
+    // Adds a row to the "Downloads" tab of the family's Google Sheet. It never delays or
+    // blocks the card, and the same name is sent once per visit. Local previews are not recorded.
+    const recorded = new Set();
+    function recordDownload(rawName) {
+      const url = cfg.memoryWall.uploadWebhookUrl;
+      const key = `${selectedType()}|${rawName}`;
+      if (!url || recorded.has(key) || ["localhost", "127.0.0.1", ""].includes(location.hostname)) return;
+      recorded.add(key);
+      fetch(url, {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          kind: "download",
+          name: rawName,
+          guestType: selectedType(),
+          invitation: cfg.downloadCard.recordAs,
+          language: lang,
+        }),
+      }).catch(() => recorded.delete(key));
+    }
+
     downloadBtn.addEventListener("click", async () => {
       const rawName = input.value.trim();
       if (!selectedType()) {
@@ -1471,6 +1493,7 @@
             statusEl.textContent = T('"{name}" परिवारको चुलैनिम्तो कार्ड तयार भयो!', { name: rawName });
             statusEl.classList.remove("hidden");
             launchConfetti();
+            recordDownload(rawName);
           },
           "image/jpeg",
           0.95

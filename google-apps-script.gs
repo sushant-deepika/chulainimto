@@ -25,6 +25,10 @@
  * The script keeps track of this in column I ("Shared") — please do not edit that column.
  * Keep the Drive folder itself on "Restricted", or every photo inside it stays viewable.
  *
+ * DOWNLOAD RECORDS: each invitation card a guest downloads adds a row to a "Downloads"
+ * tab, which this script creates. Nothing on the public site shows that tab. For Excel:
+ * open the tab, then File -> Download -> Microsoft Excel (.xlsx).
+ *
  * UPDATING AN EXISTING DEPLOYMENT (keeps the same URL): paste this file over the old
  * code, save, then Deploy -> Manage deployments -> pencil icon -> Version: "New version"
  * -> Deploy.
@@ -39,6 +43,7 @@ var APPROVED_COL = 8; // Column H
 var SHARED_COL = 9; // Column I, managed by this script
 var MAX_IMAGE_BYTES = 6 * 1024 * 1024; // the site sends about 1-2 MB per photo
 var MAX_ENTRIES = 1000; // stops a flood of junk from filling the Drive; raise if needed
+var MAX_DOWNLOADS = 5000; // rows kept in the "Downloads" tab
 var MAX_SHARING_CHANGES = 20; // per visit, so the wall never takes too long to load
 
 function getOrCreateFolder_() {
@@ -90,10 +95,40 @@ function cleanText_(value, maxLength) {
   return /^[=+\-@]/.test(text) ? "'" + text : text;
 }
 
+var GUEST_TYPES = { male: "Male (Shree)", married: "Married woman (Shrimati)", unmarried: "Unmarried woman (Sushree)", couple: "Couple" };
+var INVITATIONS = ["Party", "Janti", "Chulainimto"];
+
+// Records one downloaded invitation card. Only known values are stored, plus the typed name.
+function recordDownload_(payload) {
+  var name = cleanText_(payload.name, 60);
+  if (!name || !GUEST_TYPES.hasOwnProperty(payload.guestType) || INVITATIONS.indexOf(payload.invitation) === -1) {
+    return json_({ ok: false, error: "Invalid download record" });
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName("Downloads");
+    if (!sheet) {
+      sheet = ss.insertSheet("Downloads", ss.getSheets().length); // last, so "Memories" stays first
+      sheet.appendRow(["Downloaded at", "Name typed", "Guest type", "Invitation", "Language"]);
+      sheet.setFrozenRows(1);
+      sheet.getRange("A2:A").setNumberFormat("yyyy-mm-dd hh:mm");
+    }
+    if (sheet.getLastRow() > MAX_DOWNLOADS) return json_({ ok: false, error: "Download list is full" });
+    sheet.appendRow([new Date(), name, GUEST_TYPES[payload.guestType], payload.invitation, payload.language === "en" ? "English" : "Nepali"]);
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+  return json_({ ok: true });
+}
+
 function doPost(e) {
   var file = null;
   try {
     var payload = JSON.parse((e.postData && e.postData.contents) || "{}");
+    if (payload.kind === "download") return recordDownload_(payload);
     var dataUrl = String(payload.image || "");
     var caption = cleanText_(payload.caption, 1000);
     var entryId = cleanText_(payload.id, 40);

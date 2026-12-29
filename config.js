@@ -100,6 +100,7 @@ window.WEDDING_CONFIG = {
     attendanceLine: "तपाईंको सपरिवार गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं",
     footerNote: "प्रार्थी: बलराम श्रेष्ठ तथा चन्द्रमाया श्रेष्ठ",
     filePrefix: "Sushant-Deepika-Chulainimto",
+    recordAs: "Chulainimto", // invitation name in the "Downloads" tab of the Google Sheet
   },
 
   // 8. Audio Settings
