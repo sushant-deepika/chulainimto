@@ -111,7 +111,7 @@ window.WEDDING_CONFIG = {
   //    date, time or place above, change it here too. Anything left out here
   //    shows the Nepali text. Button and label wording is in lang.js.
   en: {
-    pageTitle: "Sushant & Deepika — Wedding Feast • Family Invitation",
+    pageTitle: "Sushant & Deepika — Wedding Invitation",
     couple: {
       groomFirstName: "Sushant",
       groomFullName: "Sushant Shrestha",
